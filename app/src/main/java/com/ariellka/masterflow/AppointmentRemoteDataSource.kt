@@ -27,7 +27,8 @@ class AppointmentRemoteDataSource(
     private val api: AppointmentApi,
     private val token: SessionToken,
     private val clock: Clock = Clock.systemUTC(),
-    private val retryDelayMillis: Long = 250
+    private val retryDelayMillis: Long = 250,
+    private val maxGetRetries: Int = 2
 ) : AppointmentDataSource {
     private val sessionMutex = Mutex()
 
@@ -102,7 +103,7 @@ class AppointmentRemoteDataSource(
                 } else null
             } }.getOrNull()
             currentCoroutineContext().ensureActive()
-            if (retryGet && response.code() in listOf(502, 503, 504) && retries < 2) {
+            if (retryGet && response.code() in listOf(502, 503, 504) && retries < maxGetRetries) {
                 delay(retryDelayMillis * (1L shl retries++))
                 continue
             }

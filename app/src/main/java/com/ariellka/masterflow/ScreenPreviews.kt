@@ -6,6 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.ariellka.masterflow.ui.theme.MasterFlowTheme
 
+@Preview(name = "Фоновая синхронизация", group = "Состояния", widthDp = 412, heightDp = 917)
+@Composable
+private fun BackgroundSyncPreview() {
+    MasterFlowTheme { Surface { BackgroundSyncScreen(previewDashboardState.copy(backgroundSync =
+        BackgroundSyncOperation("11111111-2222-3333-4444-555555555555", SyncStatus.RUNNING,
+            60, 1, 0, 0, null, false, null)), {}, {}) } }
+}
+
 @Preview(name = "Клиенты", group = "План", widthDp = 412, heightDp = 917)
 @Composable
 private fun ClientsPreview() {

@@ -85,11 +85,14 @@ fun MasterFlowApp(
                 entryProvider = entryProvider {
                     entry<AppDestination.Home> {
                         when (uiState.status) {
-                            DashboardStatus.LOADING -> FlowStateScreen(AppLinks.LOADING, onExit, {})
-                            DashboardStatus.OFFLINE -> OfflineScreen(onExit, { onAction(DashboardAction.Retry) })
+                            DashboardStatus.LOADING -> FlowStateScreen(AppLinks.LOADING, onExit, {},
+                                onBackgroundSync = { onAction(DashboardAction.OpenScreen(AppDestination.BackgroundSync)) })
+                            DashboardStatus.OFFLINE -> OfflineScreen(onExit, { onAction(DashboardAction.Retry) },
+                                onBackgroundSync = { onAction(DashboardAction.OpenScreen(AppDestination.BackgroundSync)) })
                             DashboardStatus.ERROR -> NetworkErrorScreen(
                                 uiState.error, uiState.retryAfterSeconds, onExit,
-                                { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) }
+                                { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) },
+                                onBackgroundSync = { onAction(DashboardAction.OpenScreen(AppDestination.BackgroundSync)) }
                             )
                             DashboardStatus.EMPTY -> Column {
                                 CacheStatus(uiState, onAction, Modifier.padding(FlowSpace.page))
@@ -113,6 +116,9 @@ fun MasterFlowApp(
                     entry<AppDestination.Schedule> {
                         ScheduleScreen(uiState, onAction, goBack,
                             Modifier.fillMaxSize().testTag("schedule-screen"), scheduleListState)
+                    }
+                    entry<AppDestination.BackgroundSync> {
+                        BackgroundSyncScreen(uiState, onAction, goBack)
                     }
                     entry<AppDestination.Detail> { key ->
                         AppointmentDetailScreen(key.appointmentId, uiState, goBack,
@@ -140,6 +146,12 @@ fun MasterFlowApp(
                 Column(Modifier.fillMaxWidth().padding(FlowSpace.page),
                     verticalArrangement = Arrangement.spacedBy(FlowSpace.small)) {
                     Text(stringResource(R.string.more), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = {
+                        showMore = false
+                        onAction(DashboardAction.OpenScreen(AppDestination.BackgroundSync))
+                    }, modifier = Modifier.fillMaxWidth().testTag("open-background-sync")) {
+                        Text(stringResource(R.string.background_sync))
+                    }
                     TextButton(
                         onClick = { showMore = false; onAction(DashboardAction.Refresh) },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary),

@@ -30,12 +30,18 @@ data class DashboardUiState(
     val detailAppointment: Appointment? = null,
     val detailLoading: Boolean = false,
     val detailError: NetworkError? = null,
+    val backgroundSync: BackgroundSyncOperation? = null,
+    val backgroundActionPending: Boolean = false,
+    val backgroundActionError: Boolean = false,
     val pendingNavigation: DashboardNavigation? = null
 )
 
 data class DashboardNavigation(val id: Long, val destination: AppDestination)
 
 sealed interface DashboardAction {
+    data object StartBackgroundSync : DashboardAction
+    data object CancelBackgroundSync : DashboardAction
+    data object RefreshSyncNotifications : DashboardAction
     data object Refresh : DashboardAction
     data object Retry : DashboardAction
     data object Reauthorize : DashboardAction

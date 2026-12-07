@@ -11,5 +11,6 @@ sealed interface AppDestination : NavKey {
     @Serializable data object Clients : AppDestination
     @Serializable data object Services : AppDestination
     @Serializable data object NewAppointment : AppDestination
+    @Serializable data object BackgroundSync : AppDestination
     @Serializable data object InvalidLink : AppDestination
 }

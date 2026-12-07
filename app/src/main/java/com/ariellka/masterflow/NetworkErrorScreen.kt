@@ -42,13 +42,14 @@ fun NetworkErrorScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    showBackButton: Boolean = true
+    showBackButton: Boolean = true,
+    onBackgroundSync: (() -> Unit)? = null
 ) {
     FlowStateScreen(AppLinks.ERROR, onBack, onRetry, modifier,
         showBackButton = showBackButton,
         titleResId = if (error == NetworkError.NotFound) R.string.appointment_not_found else R.string.error_title,
         messageText = networkErrorText(error, retryAfterSeconds),
-        actionResId = errorAction(error), primaryEnabled = retryAfterSeconds == 0)
+        actionResId = errorAction(error), primaryEnabled = retryAfterSeconds == 0, onBackgroundSync = onBackgroundSync)
 }
 
 @Composable

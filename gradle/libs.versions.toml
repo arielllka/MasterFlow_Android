@@ -17,8 +17,11 @@ room = "2.8.4"
 datastore = "1.2.0"
 ksp = "2.3.4"
 robolectric = "4.16.1"
+work = "2.10.5"
 
 [libraries]
+work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

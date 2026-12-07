@@ -10,6 +10,7 @@ object AppLinks {
     const val ERROR = "error"
     const val HOME_LINK = "masterflow://home"
     const val SCHEDULE_LINK = "masterflow://schedule"
+    const val SYNC_LINK = "masterflow://sync"
     fun appointmentLink(id: Int) = "masterflow://appointment/$id"
 
     // Used for both a cold start and onNewIntent.
@@ -23,6 +24,7 @@ object AppLinks {
         return when (uri.host?.lowercase()) {
             "home" -> if (path.isEmpty()) AppDestination.Home else AppDestination.InvalidLink
             "schedule" -> if (path.isEmpty()) AppDestination.Schedule else AppDestination.InvalidLink
+            "sync" -> if (path.isEmpty()) AppDestination.BackgroundSync else AppDestination.InvalidLink
             "appointment", "detail" -> {
                 val id = path.removePrefix("/").toIntOrNull()
                 if (id != null && id > 0) AppDestination.Detail(id) else AppDestination.InvalidLink
@@ -30,6 +32,7 @@ object AppLinks {
             null, "" -> when (path) {
                 "", "/home" -> AppDestination.Home
                 "/schedule" -> AppDestination.Schedule
+                "/sync" -> AppDestination.BackgroundSync
                 else -> AppDestination.InvalidLink
             }
             else -> AppDestination.InvalidLink

@@ -76,4 +76,25 @@
     <string name="client_email">Почта: %1$s</string>
     <string name="client_notes">Заметка: %1$s</string>
     <string name="client_appointments">Записей в расписании: %1$d</string>
+    <string name="background_sync">Фоновая синхронизация</string>
+    <string name="sync_channel">Обновление расписания</string>
+    <string name="sync_description">Обновление записей, услуг и клиентов. После запуска можно уйти с экрана — работа продолжится при наличии сети.</string>
+    <string name="sync_not_started">Синхронизация ещё не запускалась.</string>
+    <string name="sync_start">Начать синхронизацию</string>
+    <string name="sync_cancel">Отменить</string>
+    <string name="sync_queued">Ожидает запуска. Требуется сеть.</string>
+    <string name="sync_running">Синхронизация выполняется</string>
+    <string name="sync_retrying">Ожидает повторной попытки</string>
+    <string name="sync_succeeded">Данные успешно обновлены</string>
+    <string name="sync_failed">Синхронизация не завершена</string>
+    <string name="sync_cancelled">Синхронизация отменена</string>
+    <string name="sync_progress">Выполнено: %1$d%%</string>
+    <string name="sync_attempt">Попытка: %1$d из %2$d</string>
+    <string name="sync_work_id">ID операции</string>
+    <string name="sync_temporary_error">Временная ошибка. Повтор возможен после ожидания.</string>
+    <string name="sync_permanent_error">Для этой ошибки автоматический повтор не выполняется.</string>
+    <string name="sync_retry_in">Повтор будет доступен через %1$d сек.</string>
+    <string name="sync_action_error">Не удалось выполнить действие. Попробуйте ещё раз.</string>
+    <string name="sync_notifications_disabled">Уведомления выключены. Результат можно посмотреть на этом экране.</string>
+    <string name="sync_allow_notifications">Разрешить уведомления</string>
 </resources>

@@ -33,7 +33,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class DashboardViewModel(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     private val repository: AppointmentRepository,
-    private val timeoutMillis: Long = LOAD_TIMEOUT_MILLIS
+    private val timeoutMillis: Long = LOAD_TIMEOUT_MILLIS,
+    private val backgroundSyncManager: BackgroundSyncManager? = null
 ) : ViewModel() {
     val query: StateFlow<String> = savedStateHandle.getStateFlow(SEARCH_QUERY_KEY, "")
     private val selectedService = savedStateHandle.getStateFlow(SERVICE_FILTER_KEY, 0)
@@ -66,6 +67,11 @@ class DashboardViewModel(
     private fun startObserving() {
         if (!initialized) {
             initialized = true
+            backgroundSyncManager?.let { manager ->
+                viewModelScope.launch {
+                    manager.operations.collect { operation -> results.update { it.copy(backgroundSync = operation) } }
+                }
+            }
             viewModelScope.launch {
                 repository.snapshots.collect { snapshot ->
                     cached = snapshot
@@ -88,11 +94,17 @@ class DashboardViewModel(
 
     fun refreshIfStale() {
         publishSnapshot()
+        if (results.value.backgroundSync?.status?.finished == false) return
         if (results.value.error == null && repository.isStale(cached)) synchronize(force = false)
     }
 
     fun onAction(action: DashboardAction) {
         when (action) {
+            DashboardAction.StartBackgroundSync -> backgroundAction { it.enqueue() }
+            DashboardAction.CancelBackgroundSync -> results.value.backgroundSync?.let { operation ->
+                backgroundAction { it.cancel(operation.workId) }
+            }
+            DashboardAction.RefreshSyncNotifications -> backgroundAction { it.refreshNotifications() }
             DashboardAction.Refresh, DashboardAction.Retry -> refresh()
             DashboardAction.Reauthorize -> synchronize(force = true, reauthorize = true)
             DashboardAction.LoadMore -> {
@@ -129,6 +141,7 @@ class DashboardViewModel(
     }
 
     private fun synchronize(force: Boolean, reauthorize: Boolean = false) {
+        if (results.value.backgroundSync?.status?.finished == false) return
         if (syncJob?.isActive == true || results.value.retryAfterSeconds > 0) return
         syncJob = viewModelScope.launch {
             cached = repository.snapshots.first()
@@ -217,6 +230,22 @@ class DashboardViewModel(
         navigation.value = DashboardNavigation(++navigationId, destination)
     }
 
+    private fun backgroundAction(action: suspend (BackgroundSyncManager) -> Unit) {
+        val manager = backgroundSyncManager ?: return
+        viewModelScope.launch {
+            results.update { it.copy(backgroundActionPending = true, backgroundActionError = false) }
+            try {
+                action(manager)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                results.update { it.copy(backgroundActionError = true) }
+            } finally {
+                results.update { it.copy(backgroundActionPending = false) }
+            }
+        }
+    }
+
     companion object {
         const val SEARCH_QUERY_KEY = "schedule_search_query"
         const val SERVICE_FILTER_KEY = "schedule_service_filter"
@@ -228,7 +257,8 @@ class DashboardViewModel(
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
                 val local = RoomAppointmentLocalDataSource(MasterFlowDatabase.get(app).appointmentDao())
-                DashboardViewModel(createSavedStateHandle(), AppointmentRepository(NetworkClient.create(), local))
+                DashboardViewModel(createSavedStateHandle(), AppointmentRepository(NetworkClient.create(), local),
+                    backgroundSyncManager = BackgroundSyncManager.get(app))
             }
         }
     }

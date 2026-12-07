@@ -38,6 +38,7 @@ android {
     }
     sourceSets.getByName("androidTest").assets.directories.add("schemas")
     sourceSets.getByName("test").resources.directories.add("schemas")
+    testOptions.unitTests.isIncludeAndroidResources = true
     testOptions.unitTests.all {
         it.maxHeapSize = "768m"
         it.maxParallelForks = 1
@@ -49,6 +50,8 @@ ksp {
 }
 
 dependencies {
+    implementation(libs.work.runtime)
+    testImplementation(libs.work.testing)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)

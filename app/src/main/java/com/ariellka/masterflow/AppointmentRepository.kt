@@ -24,7 +24,6 @@ class AppointmentRepository(
     private val clock: Clock = Clock.systemUTC(),
     val cacheMaxAgeMillis: Long = CACHE_MAX_AGE_MILLIS
 ) {
-    private val syncMutex = Mutex()
     val snapshots = local.observe()
 
     fun isStale(snapshot: AppointmentSnapshot): Boolean {
@@ -33,8 +32,15 @@ class AppointmentRepository(
         return age < 0 || age >= cacheMaxAgeMillis
     }
 
-    suspend fun refresh(force: Boolean = true) = syncMutex.withLock {
+    suspend fun refresh(force: Boolean = true, requestedAt: Long? = null,
+        onProgress: suspend (Int) -> Unit = {}) = syncMutex.withLock {
+        val saved = snapshots.first()
+        if (requestedAt != null && saved.lastSuccessfulSync != null && saved.lastSuccessfulSync >= requestedAt) {
+            onProgress(100)
+            return@withLock
+        }
         if (!force && !isStale(snapshots.first())) return@withLock
+        onProgress(5)
         coroutineScope {
             //val blaBlaJob = launch { }
             val records = async {
@@ -46,6 +52,7 @@ class AppointmentRepository(
                     if (!visitedCursors.add(cursor)) throw NetworkException(NetworkError.InvalidData)
                     val page = source.page("", 0, cursor)
                     all.addAll(page.items)
+                    onProgress(if (page.dayCount == 0) 80 else (all.size.toLong() * 80 / page.dayCount).toInt().coerceIn(5, 80))
                     cursor = page.nextCursor
                 } while (cursor != null)
                 if (all.map { it.id }.distinct().size != all.size) throw NetworkException(NetworkError.InvalidData)
@@ -54,13 +61,19 @@ class AppointmentRepository(
             val serviceCatalog = async { source.services() }
             val clientCatalog = async { source.clients() }
             // Сначала полностью получаем сеть, затем атомарно заменяем локальный каталог.
-            local.replace(records.await(), serviceCatalog.await(), clientCatalog.await(), clock.millis())
+            val loadedRecords = records.await()
+            val loadedServices = serviceCatalog.await()
+            val loadedClients = clientCatalog.await()
+            onProgress(90)
+            local.replace(loadedRecords, loadedServices, loadedClients, clock.millis())
+            onProgress(100)
         }
     }
 
     suspend fun authorize() = source.authorize()
 
     companion object {
+        private val syncMutex = Mutex()
         const val CACHE_MAX_AGE_MILLIS = 60_000L
     }
 }

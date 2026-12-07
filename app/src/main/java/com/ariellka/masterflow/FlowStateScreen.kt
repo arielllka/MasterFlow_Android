@@ -32,7 +32,8 @@ fun FlowStateScreen(
     @StringRes messageResId: Int? = null,
     @StringRes actionResId: Int? = null,
     primaryEnabled: Boolean = true,
-    messageText: String? = null
+    messageText: String? = null,
+    onBackgroundSync: (() -> Unit)? = null
 ) {
     val loading = state == AppLinks.LOADING
     val empty = state == AppLinks.EMPTY
@@ -89,6 +90,9 @@ fun FlowStateScreen(
                     ) {
                         Text(stringResource(actionResId ?: when { empty -> R.string.new_appointment; invalid -> R.string.go_home; else -> R.string.retry }))
                     }
+                }
+                if (onBackgroundSync != null) {
+                    TextButton(onClick = onBackgroundSync) { Text(stringResource(R.string.background_sync)) }
                 }
             }
         }

@@ -53,7 +53,8 @@ fun CacheStatus(uiState: DashboardUiState, onAction: (DashboardAction) -> Unit, 
 }
 
 @Composable
-fun OfflineScreen(onBack: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, showBackButton: Boolean = true) {
+fun OfflineScreen(onBack: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, showBackButton: Boolean = true,
+    onBackgroundSync: (() -> Unit)? = null) {
     FlowStateScreen("offline", onBack, onRetry, modifier, showBackButton = showBackButton,
-        titleResId = R.string.offline_title, messageResId = R.string.offline_message)
+        titleResId = R.string.offline_title, messageResId = R.string.offline_message, onBackgroundSync = onBackgroundSync)
 }

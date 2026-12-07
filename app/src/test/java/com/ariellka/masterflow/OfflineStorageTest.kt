@@ -201,14 +201,15 @@ class OfflineStorageTest {
         }
         helper.close()
         val migrated = Room.databaseBuilder(context, MasterFlowDatabase::class.java, name)
-            .addMigrations(MasterFlowDatabase.MIGRATION_1_2).allowMainThreadQueries().build()
+            .addMigrations(MasterFlowDatabase.MIGRATION_1_2, MasterFlowDatabase.MIGRATION_2_3).allowMainThreadQueries().build()
         try {
             val saved = withTimeout(5_000) { RoomAppointmentLocalDataSource(migrated.appointmentDao()).observe().first() }
             assertEquals(42, saved.appointments.single().id)
             assertEquals("123", saved.clients.single().phone)
             assertEquals("", saved.clients.single().notes)
             assertEquals(100_000L, saved.lastSuccessfulSync)
-            assertEquals(2, migrated.openHelper.readableDatabase.version)
+            assertEquals(3, migrated.openHelper.readableDatabase.version)
+            assertNull(migrated.backgroundSyncDao().observeLatest().first())
         } finally {
             migrated.close()
             context.deleteDatabase(name)

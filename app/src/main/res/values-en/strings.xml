@@ -77,4 +77,25 @@
     <string name="client_email">Email: %1$s</string>
     <string name="client_notes">Note: %1$s</string>
     <string name="client_appointments">Appointments in schedule: %1$d</string>
+    <string name="background_sync">Background Sync</string>
+    <string name="sync_channel">Schedule updates</string>
+    <string name="sync_description">Update appointments, services and clients. Once started, the operation continues with a network connection after you leave this screen.</string>
+    <string name="sync_not_started">No synchronization has been started yet.</string>
+    <string name="sync_start">Start Sync</string>
+    <string name="sync_cancel">Cancel</string>
+    <string name="sync_queued">Waiting to start. Network required.</string>
+    <string name="sync_running">Synchronizing</string>
+    <string name="sync_retrying">Waiting to retry</string>
+    <string name="sync_succeeded">Data updated successfully</string>
+    <string name="sync_failed">Synchronization did not complete</string>
+    <string name="sync_cancelled">Synchronization cancelled</string>
+    <string name="sync_progress">Completed: %1$d%%</string>
+    <string name="sync_attempt">Attempt: %1$d of %2$d</string>
+    <string name="sync_work_id">Operation ID</string>
+    <string name="sync_temporary_error">Temporary error. Retry is possible after a delay.</string>
+    <string name="sync_permanent_error">This error is not retried automatically.</string>
+    <string name="sync_retry_in">Retry available in %1$d seconds.</string>
+    <string name="sync_action_error">Unable to perform this action. Please try again.</string>
+    <string name="sync_notifications_disabled">Notifications are disabled. You can view the result here.</string>
+    <string name="sync_allow_notifications">Allow Notifications</string>
 </resources>

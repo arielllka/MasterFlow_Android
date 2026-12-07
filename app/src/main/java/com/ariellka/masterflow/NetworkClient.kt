@@ -35,12 +35,13 @@ object NetworkClient {
             .readTimeout(8, TimeUnit.SECONDS)
             .callTimeout(10, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false)
-            .build()
+            .build(),
+        maxGetRetries: Int = 2
     ): AppointmentRemoteDataSource {
         val api = Retrofit.Builder().baseUrl(baseUrl)
             .client(client.newBuilder().addInterceptor(AuthInterceptor(token)).build())
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build().create(AppointmentApi::class.java)
-        return AppointmentRemoteDataSource(api, token)
+        return AppointmentRemoteDataSource(api, token, maxGetRetries = maxGetRetries)
     }
 }
