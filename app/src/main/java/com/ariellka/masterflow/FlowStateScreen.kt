@@ -29,7 +29,10 @@ fun FlowStateScreen(
     showPrimaryAction: Boolean = true,
     showBackButton: Boolean = true,
     @StringRes titleResId: Int? = null,
-    @StringRes messageResId: Int? = null
+    @StringRes messageResId: Int? = null,
+    @StringRes actionResId: Int? = null,
+    primaryEnabled: Boolean = true,
+    messageText: String? = null
 ) {
     val loading = state == AppLinks.LOADING
     val empty = state == AppLinks.EMPTY
@@ -73,17 +76,18 @@ fun FlowStateScreen(
                 }
                 Text(stringResource(title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
-                Text(stringResource(message), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                Text(messageText ?: stringResource(message), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (loading) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                 } else if (showPrimaryAction) {
                     Button(
                         onClick = onRetry,
+                        enabled = primaryEnabled,
                         shape = FlowCorners.button,
                         modifier = Modifier.fillMaxWidth().heightIn(min = FlowSpace.button).testTag("state-action")
                     ) {
-                        Text(stringResource(when { empty -> R.string.new_appointment; invalid -> R.string.go_home; else -> R.string.retry }))
+                        Text(stringResource(actionResId ?: when { empty -> R.string.new_appointment; invalid -> R.string.go_home; else -> R.string.retry }))
                     }
                 }
             }

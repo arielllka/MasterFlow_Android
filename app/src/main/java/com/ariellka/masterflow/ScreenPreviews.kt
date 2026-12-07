@@ -60,5 +60,6 @@ private fun EmptyDestinationPreview() {
 @Preview(name = "Ошибка ожидания", group = "Состояния", widthDp = 412, heightDp = 917)
 @Composable
 private fun ErrorPreview() {
-    MasterFlowApp(null, 0, {}, DashboardUiState(status = DashboardStatus.ERROR, timedOut = true), {})
+    MasterFlowApp(null, 0, {}, DashboardUiState(status = DashboardStatus.ERROR, timedOut = true,
+        error = NetworkError.Timeout), {})
 }

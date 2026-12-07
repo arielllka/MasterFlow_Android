@@ -27,6 +27,8 @@ keystore.properties
 
 # Logs, heap dumps and operating system metadata
 *.log
+__pycache__/
+*.pyc
 *.hprof
 .DS_Store
 Thumbs.db

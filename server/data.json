@@ -1,0 +1,16 @@
+{
+  "services": [
+    {"id": 1, "name": "Услуга"},
+    {"id": 2, "name": "Консультация"}
+  ],
+  "appointments": [
+    {"id": 1, "clientName": "Валерия С.", "serviceName": "Услуга", "startTime": "14:30", "durationMinutes": 60, "price": 3},
+    {"id": 2, "clientName": "Анна К.", "serviceName": "Консультация", "startTime": "15:30", "durationMinutes": 60, "price": 3},
+    {"id": 42, "clientName": "Анна К.", "serviceName": "Услуга", "startTime": "16:30", "durationMinutes": 60, "price": 3},
+    {"id": 4, "clientName": "Анна К.", "serviceName": "Услуга", "startTime": "17:30", "durationMinutes": 60, "price": 3},
+    {"id": 5, "clientName": "Анна К.", "serviceName": "Консультация", "startTime": "18:30", "durationMinutes": 60, "price": 3},
+    {"id": 6, "clientName": "Анна К.", "serviceName": "Услуга", "startTime": "19:30", "durationMinutes": 60, "price": 3},
+    {"id": 7, "clientName": "Анна К.", "serviceName": "Услуга", "startTime": "20:30", "durationMinutes": 60, "price": 3},
+    {"id": 8, "clientName": "Анна К.", "serviceName": "Услуга", "startTime": "21:30", "durationMinutes": 60, "price": 3}
+  ]
+}

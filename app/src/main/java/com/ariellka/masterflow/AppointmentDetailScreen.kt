@@ -26,7 +26,7 @@ fun AppointmentDetailScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val appointment = uiState.appointmentsById[appointmentId]
+    val appointment = if (uiState.detailId == appointmentId) uiState.detailAppointment else uiState.appointmentsById[appointmentId]
     val locale = LocalConfiguration.current.locales[0]
     Box(modifier.fillMaxSize().testTag("detail-$appointmentId"), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -36,21 +36,20 @@ fun AppointmentDetailScreen(
             Text(stringResource(R.string.appointment_details), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (uiState.status) {
-                    DashboardStatus.LOADING -> FlowStateScreen(
+                when {
+                    uiState.detailLoading || (uiState.detailId != appointmentId && appointment == null) -> FlowStateScreen(
                         AppLinks.LOADING, onBack, {}, showBackButton = false,
                         titleResId = R.string.detail_loading_title,
                         messageResId = R.string.detail_loading_message
                     )
-                    DashboardStatus.ERROR -> FlowStateScreen(
-                        AppLinks.ERROR, onBack, onRetry, timeoutError = uiState.timedOut,
-                        showBackButton = false, titleResId = R.string.detail_error_title,
-                        messageResId = if (uiState.timedOut) R.string.timeout_message else R.string.detail_error_message
+                    uiState.detailError == NetworkError.NotFound -> FlowStateScreen(
+                        AppLinks.NOT_FOUND, onBack, {}, showPrimaryAction = false, showBackButton = false
                     )
-                    DashboardStatus.EMPTY -> FlowStateScreen(
-                        AppLinks.EMPTY, onBack, {}, showPrimaryAction = false, showBackButton = false
+                    uiState.detailError != null -> NetworkErrorScreen(
+                        uiState.detailError, uiState.retryAfterSeconds, onBack, onRetry,
+                        showBackButton = false
                     )
-                    DashboardStatus.CONTENT, DashboardStatus.EMPTY_SEARCH -> {
+                    else -> {
                         if (appointment == null) {
                             FlowStateScreen(AppLinks.NOT_FOUND, onBack, {},
                                 showPrimaryAction = false, showBackButton = false)

@@ -56,4 +56,13 @@
     <string name="detail_duration">Duration</string>
     <string name="detail_price">Price</string>
     <string name="duration_minutes">%1$d min</string>
+    <string name="load_more">Load More</string>
+    <string name="reauthorize">Sign In Again</string>
+    <string name="auth_error_message">Your session has expired. Sign in again to load the schedule.</string>
+    <string name="conflict_message">The schedule has changed. Refresh the list to get the latest data.</string>
+    <string name="rate_limit_message">Too many requests. Please wait and try again.</string>
+    <string name="retry_after_seconds">Try again in %1$d seconds.</string>
+    <string name="server_error_message">The server is temporarily unavailable. Please try again.</string>
+    <string name="network_connection_message">Unable to reach the server. Check your connection and try again.</string>
+    <string name="invalid_data_message">The server returned invalid data. Please try loading it again.</string>
 </resources>

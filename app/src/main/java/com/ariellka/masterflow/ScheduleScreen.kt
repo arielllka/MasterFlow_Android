@@ -54,7 +54,8 @@ fun ScheduleScreen(
                 }
                 Text(stringResource(R.string.schedule), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).semantics { heading() })
-                IconButton(onClick = { onAction(DashboardAction.Refresh) }, modifier = Modifier.testTag("schedule-refresh")) {
+                IconButton(onClick = { onAction(DashboardAction.Refresh) }, enabled = uiState.retryAfterSeconds == 0,
+                    modifier = Modifier.testTag("schedule-refresh")) {
                     Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh))
                 }
             }
@@ -90,9 +91,10 @@ fun ScheduleScreen(
                 DashboardStatus.LOADING -> FlowStateScreen(
                     AppLinks.LOADING, onBack, {}, Modifier.weight(1f), showBackButton = false
                 )
-                DashboardStatus.ERROR -> FlowStateScreen(
-                    AppLinks.ERROR, onBack, { onAction(DashboardAction.Retry) }, Modifier.weight(1f),
-                    timeoutError = uiState.timedOut, showBackButton = false
+                DashboardStatus.ERROR -> NetworkErrorScreen(
+                    uiState.error, uiState.retryAfterSeconds, onBack,
+                    { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) },
+                    Modifier.weight(1f), showBackButton = false
                 )
                 DashboardStatus.EMPTY -> FlowStateScreen(
                     AppLinks.EMPTY, onBack, {}, Modifier.weight(1f),
@@ -136,6 +138,26 @@ fun ScheduleScreen(
                                         Text("${uiState.currency}${appointment.price}", style = MaterialTheme.typography.labelLarge)
                                     }
                                     AppointmentRow(appointment)
+                                }
+                            }
+                        }
+                        item(key = "pagination") {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                when {
+                                    uiState.appendLoading -> CircularProgressIndicator()
+                                    uiState.appendError != null -> NetworkErrorFooter(
+                                        uiState.appendError, uiState.retryAfterSeconds,
+                                        onRetry = { onAction(when (uiState.appendError) {
+                                            NetworkError.Unauthorized -> DashboardAction.Reauthorize
+                                            is NetworkError.Conflict -> DashboardAction.Refresh
+                                            else -> DashboardAction.LoadMore
+                                        }) }
+                                    )
+                                    uiState.nextCursor != null -> TextButton(
+                                        onClick = { onAction(DashboardAction.LoadMore) },
+                                        enabled = uiState.retryAfterSeconds == 0,
+                                        modifier = Modifier.testTag("load-more")
+                                    ) { Text(stringResource(R.string.load_more)) }
                                 }
                             }
                         }

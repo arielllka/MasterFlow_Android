@@ -43,6 +43,9 @@ fun MasterFlowApp(
     }
 
     SideEffect { onDarkThemeChanged(darkTheme) }
+    LaunchedEffect(destination) {
+        if (destination is AppDestination.Detail) onAction(DashboardAction.LoadDetail(destination.appointmentId))
+    }
     LaunchedEffect(uiState.pendingNavigation?.id) {
         uiState.pendingNavigation?.let { event ->
             backStack.navigateTo(event.destination)
@@ -82,9 +85,9 @@ fun MasterFlowApp(
                     entry<AppDestination.Home> {
                         when (uiState.status) {
                             DashboardStatus.LOADING -> FlowStateScreen(AppLinks.LOADING, onExit, {})
-                            DashboardStatus.ERROR -> FlowStateScreen(
-                                AppLinks.ERROR, onExit, { onAction(DashboardAction.Retry) },
-                                timeoutError = uiState.timedOut
+                            DashboardStatus.ERROR -> NetworkErrorScreen(
+                                uiState.error, uiState.retryAfterSeconds, onExit,
+                                { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) }
                             )
                             DashboardStatus.EMPTY -> FlowStateScreen(
                                 AppLinks.EMPTY, onExit,
@@ -110,7 +113,7 @@ fun MasterFlowApp(
                     }
                     entry<AppDestination.Detail> { key ->
                         AppointmentDetailScreen(key.appointmentId, uiState, goBack,
-                            { onAction(DashboardAction.Retry) })
+                            { onAction(DashboardAction.RetryDetail) })
                     }
                     entry<AppDestination.Clients> {
                         Box(Modifier.fillMaxSize().testTag("placeholder-clients")) {

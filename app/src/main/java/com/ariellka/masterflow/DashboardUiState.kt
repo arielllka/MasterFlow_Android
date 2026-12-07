@@ -19,6 +19,15 @@ data class DashboardUiState(
     val nextAppointment: Appointment? = null,
     val searchQuery: String = "",
     val timedOut: Boolean = false,
+    val error: NetworkError? = null,
+    val nextCursor: String? = null,
+    val appendLoading: Boolean = false,
+    val appendError: NetworkError? = null,
+    val retryAfterSeconds: Int = 0,
+    val detailId: Int? = null,
+    val detailAppointment: Appointment? = null,
+    val detailLoading: Boolean = false,
+    val detailError: NetworkError? = null,
     val pendingNavigation: DashboardNavigation? = null
 )
 
@@ -27,6 +36,10 @@ data class DashboardNavigation(val id: Long, val destination: AppDestination)
 sealed interface DashboardAction {
     data object Refresh : DashboardAction
     data object Retry : DashboardAction
+    data object Reauthorize : DashboardAction
+    data object LoadMore : DashboardAction
+    data class LoadDetail(val id: Int) : DashboardAction
+    data object RetryDetail : DashboardAction
     data class QueryChanged(val query: String) : DashboardAction
     data object ClearQuery : DashboardAction
     data class ServiceChanged(val serviceId: Int) : DashboardAction

@@ -22,6 +22,18 @@ class DashboardLoadingTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { store.clear() }
     }
 
+    private fun model(timeout: Long = 10_000, loader: suspend () -> List<Appointment>): DashboardViewModel =
+        DashboardViewModel(repository = AppointmentRepository(object : AppointmentDataSource {
+            override suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage {
+                val records = loader()
+                return AppointmentPage(records, null, records.size, records.sumOf { it.price },
+                    records.firstOrNull(), records)
+            }
+            override suspend fun services(): List<Service> = com.ariellka.masterflow.services
+            override suspend fun appointment(id: Int): Appointment = loader().first { it.id == id }
+            override suspend fun authorize() {}
+        }), timeoutMillis = timeout)
+
     private fun start(model: DashboardViewModel) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             store.put("loading-${modelId++}", model)
@@ -39,17 +51,14 @@ class DashboardLoadingTest {
     }
 
     @Test fun successfulEmptyResultBecomesEmpty() {
-        val model = DashboardViewModel(loadRecords = { emptyList() }, loadingDelayMillis = 0)
+        val model = model { emptyList() }
         start(model)
         assertEquals(DashboardStatus.EMPTY, awaitResult(model, DashboardStatus.EMPTY).status)
     }
 
     @Test fun slowLoadTimesOutAndRetryCanRecover() {
         var slow = true
-        val model = DashboardViewModel(
-            loadRecords = { if (slow) delay(5_000); appointments },
-            loadingDelayMillis = 0, timeoutMillis = 200
-        )
+        val model = model(timeout = 200) { if (slow) delay(5_000); appointments }
         start(model)
         val failure = awaitResult(model, DashboardStatus.ERROR)
         assertEquals(DashboardStatus.ERROR, failure.status)
@@ -59,9 +68,7 @@ class DashboardLoadingTest {
     }
 
     @Test fun failedLoadBecomesError() {
-        val model = DashboardViewModel(
-            loadRecords = { throw IllegalStateException("Test load failure") }, loadingDelayMillis = 0
-        )
+        val model = model { throw IllegalStateException("Test load failure") }
         start(model)
         val failure = awaitResult(model, DashboardStatus.ERROR)
         assertEquals(DashboardStatus.ERROR, failure.status)

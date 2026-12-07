@@ -12,6 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.core.view.WindowCompat
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var incomingLink by mutableStateOf<String?>(null)
@@ -23,6 +28,11 @@ class MainActivity : ComponentActivity() {
         incomingLink = intent.dataString
         val preferences = getSharedPreferences("masterflow", MODE_PRIVATE)
         val dashboard = ViewModelProvider(this, DashboardViewModel.Factory)[DashboardViewModel::class.java]
+
+        // CoroutineScope(Dispatchers.IO).launch {
+            // suspend
+        // }
+
         setContent {
             DashboardRoute(
                 viewModel = dashboard,

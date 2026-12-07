@@ -40,8 +40,22 @@ class DashboardViewModelTest {
         loader: suspend () -> List<Appointment> = { listOf(maria, anna) },
         delayMillis: Long = 0,
         timeout: Long = 10_000,
-        servicesLoader: suspend () -> List<Service> = { services }
-    ): DashboardViewModel = DashboardViewModel(handle, loader, delayMillis, timeout, servicesLoader).also { vm ->
+        servicesLoader: suspend () -> List<Service> = { services },
+        source: AppointmentDataSource? = null
+    ): DashboardViewModel = DashboardViewModel(handle, AppointmentRepository(source ?: object : AppointmentDataSource {
+        override suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage {
+            delay(delayMillis)
+            val records = loader().sortedWith(compareBy({ it.startTime }, { it.id }))
+            val serviceName = services.find { it.id == serviceId }?.name
+            val matching = records.filter { it.clientName.contains(query, ignoreCase = true) &&
+                (serviceId == 0 || it.serviceName == serviceName) }
+            return AppointmentPage(matching, null, records.size, records.sumOf { it.price },
+                records.firstOrNull(), records)
+        }
+        override suspend fun services(): List<Service> { delay(delayMillis); return servicesLoader() }
+        override suspend fun appointment(id: Int): Appointment = loader().first { it.id == id }
+        override suspend fun authorize() {}
+    }), timeout).also { vm ->
         store.put("test-${key++}", vm)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
     }
@@ -233,5 +247,58 @@ class DashboardViewModelTest {
         vm.loadOnce()
         advanceUntilIdle()
         assertEquals(1, loads)
+    }
+
+    @Test fun nextPageFailureKeepsExistingItemsAndRetriesTheSameCursor() = runTest(dispatcher) {
+        var failNext = true
+        val requestedCursors = mutableListOf<String?>()
+        val vm = model(source = object : AppointmentDataSource {
+            override suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage {
+                requestedCursors.add(cursor)
+                if (cursor != null && failNext) throw NetworkException(NetworkError.Server(500))
+                return AppointmentPage(if (cursor == null) listOf(anna) else listOf(maria),
+                    if (cursor == null) "page2" else null, 2, 13, anna, listOf(anna, maria))
+            }
+            override suspend fun services() = com.ariellka.masterflow.services
+            override suspend fun appointment(id: Int) = anna
+            override suspend fun authorize() {}
+        })
+        vm.loadOnce()
+        advanceUntilIdle()
+        vm.onAction(DashboardAction.LoadMore)
+        advanceUntilIdle()
+        assertEquals(DashboardStatus.CONTENT, vm.uiState.value.status)
+        assertEquals(listOf(anna), vm.uiState.value.scheduleAppointments)
+        assertEquals(NetworkError.Server(500), vm.uiState.value.appendError)
+        assertEquals("page2", vm.uiState.value.nextCursor)
+        failNext = false
+        vm.onAction(DashboardAction.LoadMore)
+        advanceUntilIdle()
+        assertEquals(listOf(anna, maria), vm.uiState.value.scheduleAppointments)
+        assertNull(vm.uiState.value.appendError)
+        assertNull(vm.uiState.value.nextCursor)
+        assertEquals(listOf(null, "page2", "page2"), requestedCursors)
+    }
+
+    @Test fun rateLimitBlocksRetryUntilWaitingPeriodHasPassed() = runTest(dispatcher) {
+        var loads = 0
+        val vm = model(loader = {
+            if (++loads == 1) throw NetworkException(NetworkError.RateLimited(2_000))
+            listOf(anna)
+        })
+        vm.loadOnce()
+        advanceTimeBy(DashboardViewModel.SEARCH_DEBOUNCE_MILLIS)
+        runCurrent()
+        assertEquals(2, vm.uiState.value.retryAfterSeconds)
+        vm.onAction(DashboardAction.Retry)
+        runCurrent()
+        assertEquals(1, loads)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(0, vm.uiState.value.retryAfterSeconds)
+        vm.onAction(DashboardAction.Retry)
+        advanceUntilIdle()
+        assertEquals(2, loads)
+        assertEquals(DashboardStatus.CONTENT, vm.uiState.value.status)
     }
 }

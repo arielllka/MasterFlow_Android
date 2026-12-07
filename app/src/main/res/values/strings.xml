@@ -55,4 +55,13 @@
     <string name="detail_duration">Продолжительность</string>
     <string name="detail_price">Стоимость</string>
     <string name="duration_minutes">%1$d мин</string>
+    <string name="load_more">Загрузить ещё</string>
+    <string name="reauthorize">Войти снова</string>
+    <string name="auth_error_message">Сеанс завершён. Войдите снова, чтобы загрузить расписание.</string>
+    <string name="conflict_message">Расписание изменилось. Обновите список, чтобы получить актуальные данные.</string>
+    <string name="rate_limit_message">Слишком много запросов. Подождите немного и повторите.</string>
+    <string name="retry_after_seconds">Повторить можно через %1$d сек.</string>
+    <string name="server_error_message">Сервер временно недоступен. Попробуйте ещё раз.</string>
+    <string name="network_connection_message">Не удалось связаться с сервером. Проверьте соединение и повторите.</string>
+    <string name="invalid_data_message">Сервер вернул некорректные данные. Попробуйте загрузить их ещё раз.</string>
 </resources>
