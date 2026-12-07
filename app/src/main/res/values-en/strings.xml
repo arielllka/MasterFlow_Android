@@ -65,4 +65,16 @@
     <string name="server_error_message">The server is temporarily unavailable. Please try again.</string>
     <string name="network_connection_message">Unable to reach the server. Check your connection and try again.</string>
     <string name="invalid_data_message">The server returned invalid data. Please try loading it again.</string>
+    <string name="offline_title">No Connection</string>
+    <string name="offline_message">There is no saved data yet. Start the server and try again.</string>
+    <string name="cache_refreshing">Updating saved data…</string>
+    <string name="cache_stale">Data may be out of date</string>
+    <string name="cache_saved">Saved data</string>
+    <string name="cache_updated_at">Updated: %1$s</string>
+    <string name="cache_offline_message">Server unavailable. Showing saved data.</string>
+    <string name="cache_refresh_failed">Unable to refresh. Your saved data is still available.</string>
+    <string name="client_phone">Phone: %1$s</string>
+    <string name="client_email">Email: %1$s</string>
+    <string name="client_notes">Note: %1$s</string>
+    <string name="client_appointments">Appointments in schedule: %1$d</string>
 </resources>

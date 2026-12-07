@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         incomingLink = intent.dataString
-        val preferences = getSharedPreferences("masterflow", MODE_PRIVATE)
+        val preferences = ThemePreferences(applicationContext)
         val dashboard = ViewModelProvider(this, DashboardViewModel.Factory)[DashboardViewModel::class.java]
 
         // CoroutineScope(Dispatchers.IO).launch {
@@ -34,13 +36,14 @@ class MainActivity : ComponentActivity() {
         // }
 
         setContent {
+            val themeMode by preferences.theme.collectAsStateWithLifecycle(initialValue = "system")
             DashboardRoute(
                 viewModel = dashboard,
                 initialLink = incomingLink,
                 linkVersion = incomingLinkVersion,
                 onExit = { finish() },
-                initialThemeMode = preferences.getString("theme", "system") ?: "system",
-                onThemeChanged = { preferences.edit().putString("theme", it).apply() },
+                initialThemeMode = themeMode,
+                onThemeChanged = { mode -> lifecycleScope.launch { preferences.setTheme(mode) } },
                 onDarkThemeChanged = { dark ->
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = !dark

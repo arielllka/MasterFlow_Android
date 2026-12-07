@@ -64,6 +64,8 @@ class Handler(BaseHTTPRequestHandler):
             records = []
         if url.path == "/api/services":
             return self.send_json(200, data["services"])
+        if url.path == "/api/clients":
+            return self.send_json(200, data["clients"])
         if url.path.startswith("/api/appointments/"):
             try:
                 record_id = int(url.path.rsplit("/", 1)[1])

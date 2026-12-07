@@ -86,6 +86,10 @@ fun AppointmentDetailScreen(
                                                 stringResource(R.string.duration_minutes, appointment.durationMinutes))
                                             DetailField(stringResource(R.string.detail_price),
                                                 "${uiState.currency}${appointment.price}")
+                                            uiState.clients.firstOrNull { it.id == appointment.clientId }?.let { client ->
+                                                HorizontalDivider()
+                                                ClientInformation(client)
+                                            }
                                         }
                                     }
                                 }

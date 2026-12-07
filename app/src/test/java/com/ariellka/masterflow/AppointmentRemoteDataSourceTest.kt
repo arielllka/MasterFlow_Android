@@ -81,6 +81,9 @@ class AppointmentRemoteDataSourceTest {
         server.enqueue(json(record))
         assertEquals(42, source.appointment(42).id)
         assertEquals("/api/appointments/42", server.takeRequest().path)
+        server.enqueue(json("""[{"id":1,"name":"Анна К.","phone":"123","email":"anna@example.com","notes":"Напомнить"}]"""))
+        assertEquals(Client(1, "Анна К.", "123", "anna@example.com", "Напомнить"), source.clients().single())
+        assertEquals("/api/clients", server.takeRequest().path)
     }
 
     @Test fun sessionIsObtainedWithPostWithoutAnOldToken() = runBlocking {

@@ -32,7 +32,7 @@ fun MasterFlowApp(
     val backStack = rememberNavBackStack(*initialBackStack(initialLink).toTypedArray())
     val destination = backStack.lastOrNull() as? AppDestination ?: AppDestination.Home
     var showMore by rememberSaveable { mutableStateOf(false) }
-    var themeMode by rememberSaveable { mutableStateOf(initialThemeMode) }
+    var themeMode by rememberSaveable(initialThemeMode) { mutableStateOf(initialThemeMode) }
     val darkTheme = if (themeMode == "system") isSystemInDarkTheme() else themeMode == "dark"
     val homeListState = rememberLazyListState()
     val scheduleListState = rememberLazyListState()
@@ -66,8 +66,9 @@ fun MasterFlowApp(
             contentWindowInsets = WindowInsets.safeDrawing,
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                if ((destination == AppDestination.Home && uiState.status in listOf(DashboardStatus.CONTENT, DashboardStatus.EMPTY_SEARCH)) ||
-                    destination == AppDestination.Schedule) {
+                if ((destination == AppDestination.Home && (uiState.lastSuccessfulSync != null ||
+                            uiState.status in listOf(DashboardStatus.CONTENT, DashboardStatus.EMPTY_SEARCH))) ||
+                    destination == AppDestination.Schedule || destination == AppDestination.Clients || destination == AppDestination.Services) {
                     FlowBottomBar(
                         selectedDestination = destination,
                         onNavigate = { onAction(DashboardAction.OpenScreen(it)) },
@@ -85,14 +86,16 @@ fun MasterFlowApp(
                     entry<AppDestination.Home> {
                         when (uiState.status) {
                             DashboardStatus.LOADING -> FlowStateScreen(AppLinks.LOADING, onExit, {})
+                            DashboardStatus.OFFLINE -> OfflineScreen(onExit, { onAction(DashboardAction.Retry) })
                             DashboardStatus.ERROR -> NetworkErrorScreen(
                                 uiState.error, uiState.retryAfterSeconds, onExit,
                                 { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) }
                             )
-                            DashboardStatus.EMPTY -> FlowStateScreen(
-                                AppLinks.EMPTY, onExit,
-                                { onAction(DashboardAction.OpenScreen(AppDestination.NewAppointment)) }
-                            )
+                            DashboardStatus.EMPTY -> Column {
+                                CacheStatus(uiState, onAction, Modifier.padding(FlowSpace.page))
+                                FlowStateScreen(AppLinks.EMPTY, onExit,
+                                    { onAction(DashboardAction.OpenScreen(AppDestination.NewAppointment)) }, Modifier.weight(1f))
+                            }
                             DashboardStatus.CONTENT, DashboardStatus.EMPTY_SEARCH -> MainScreen(
                                 uiState = uiState,
                                 onAction = onAction,
@@ -116,14 +119,10 @@ fun MasterFlowApp(
                             { onAction(DashboardAction.RetryDetail) })
                     }
                     entry<AppDestination.Clients> {
-                        Box(Modifier.fillMaxSize().testTag("placeholder-clients")) {
-                            FlowStateScreen(AppLinks.EMPTY, goBack, {}, showPrimaryAction = false)
-                        }
+                        ClientsScreen(uiState, onAction, goBack)
                     }
                     entry<AppDestination.Services> {
-                        Box(Modifier.fillMaxSize().testTag("placeholder-services")) {
-                            FlowStateScreen(AppLinks.EMPTY, goBack, {}, showPrimaryAction = false)
-                        }
+                        ServicesScreen(uiState, onAction, goBack)
                     }
                     entry<AppDestination.NewAppointment> {
                         Box(Modifier.fillMaxSize().testTag("placeholder-new-appointment")) {

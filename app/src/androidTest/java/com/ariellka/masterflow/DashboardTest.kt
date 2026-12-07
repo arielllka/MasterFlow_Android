@@ -82,11 +82,12 @@ class DashboardTest {
         compose.onNodeWithTag("home-screen").assertIsDisplayed()
     }
 
-    @Test fun refreshShowsLoadingThenReturnsToContent() {
+    @Test fun refreshKeepsCachedContentVisible() {
         waitForHome()
         compose.onNodeWithTag("nav-more").performClick()
         compose.onNodeWithTag("refresh").performClick()
-        compose.onNodeWithTag("state-loading").assertIsDisplayed()
+        compose.onNodeWithTag("home-screen").assertIsDisplayed()
+        compose.onNodeWithTag("cache-status").assertIsDisplayed()
         waitForHome()
     }
 

@@ -2,7 +2,7 @@ package com.ariellka.masterflow
 
 import java.time.LocalDate
 
-enum class DashboardStatus { LOADING, CONTENT, EMPTY, EMPTY_SEARCH, ERROR }
+enum class DashboardStatus { LOADING, CONTENT, EMPTY, EMPTY_SEARCH, ERROR, OFFLINE }
 
 
 data class DashboardUiState(
@@ -13,6 +13,7 @@ data class DashboardUiState(
     val appointmentsById: Map<Int, Appointment> = emptyMap(),
     val scheduleAppointments: List<Appointment> = emptyList(),
     val services: List<Service> = emptyList(),
+    val clients: List<Client> = emptyList(),
     val selectedServiceId: Int = 0,
     val appointmentCount: Int = 0,
     val totalRevenue: Int = 0,
@@ -21,8 +22,9 @@ data class DashboardUiState(
     val timedOut: Boolean = false,
     val error: NetworkError? = null,
     val nextCursor: String? = null,
-    val appendLoading: Boolean = false,
-    val appendError: NetworkError? = null,
+    val isRefreshing: Boolean = false,
+    val isStale: Boolean = false,
+    val lastSuccessfulSync: Long? = null,
     val retryAfterSeconds: Int = 0,
     val detailId: Int? = null,
     val detailAppointment: Appointment? = null,

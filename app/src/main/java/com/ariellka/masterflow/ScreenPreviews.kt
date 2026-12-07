@@ -6,6 +6,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.ariellka.masterflow.ui.theme.MasterFlowTheme
 
+@Preview(name = "Клиенты", group = "План", widthDp = 412, heightDp = 917)
+@Composable
+private fun ClientsPreview() {
+    MasterFlowTheme { Surface { ClientsScreen(previewDashboardState, {}, {}) } }
+}
+
+@Preview(name = "Нет сети и кэша", group = "Состояния", widthDp = 412, heightDp = 917)
+@Composable
+private fun OfflinePreview() {
+    MasterFlowTheme { Surface { OfflineScreen({}, {}) } }
+}
+
 @Preview(name = "Главная", group = "Главная", widthDp = 412, heightDp = 917)
 @Preview(name = "Тёмная тема", group = "Главная", widthDp = 412, heightDp = 917, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable

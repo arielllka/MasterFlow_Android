@@ -64,4 +64,16 @@
     <string name="server_error_message">Сервер временно недоступен. Попробуйте ещё раз.</string>
     <string name="network_connection_message">Не удалось связаться с сервером. Проверьте соединение и повторите.</string>
     <string name="invalid_data_message">Сервер вернул некорректные данные. Попробуйте загрузить их ещё раз.</string>
+    <string name="offline_title">Нет соединения</string>
+    <string name="offline_message">Сохранённых данных пока нет. Запустите сервер и повторите загрузку.</string>
+    <string name="cache_refreshing">Обновляем сохранённые данные…</string>
+    <string name="cache_stale">Данные могут быть устаревшими</string>
+    <string name="cache_saved">Сохранённые данные</string>
+    <string name="cache_updated_at">Обновлено: %1$s</string>
+    <string name="cache_offline_message">Сервер недоступен. Показаны сохранённые данные.</string>
+    <string name="cache_refresh_failed">Не удалось обновить данные. Сохранённая копия доступна.</string>
+    <string name="client_phone">Телефон: %1$s</string>
+    <string name="client_email">Почта: %1$s</string>
+    <string name="client_notes">Заметка: %1$s</string>
+    <string name="client_appointments">Записей в расписании: %1$d</string>
 </resources>

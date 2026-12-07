@@ -54,7 +54,7 @@ fun ScheduleScreen(
                 }
                 Text(stringResource(R.string.schedule), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).semantics { heading() })
-                IconButton(onClick = { onAction(DashboardAction.Refresh) }, enabled = uiState.retryAfterSeconds == 0,
+                IconButton(onClick = { onAction(DashboardAction.Refresh) }, enabled = !uiState.isRefreshing && uiState.retryAfterSeconds == 0,
                     modifier = Modifier.testTag("schedule-refresh")) {
                     Icon(painterResource(R.drawable.ic_refresh), stringResource(R.string.refresh))
                 }
@@ -86,11 +86,13 @@ fun ScheduleScreen(
                 keyboard?.hide()
                 onAction(DashboardAction.ServiceChanged(it))
             }
+            CacheStatus(uiState, onAction)
 
             when (uiState.status) {
                 DashboardStatus.LOADING -> FlowStateScreen(
                     AppLinks.LOADING, onBack, {}, Modifier.weight(1f), showBackButton = false
                 )
+                DashboardStatus.OFFLINE -> OfflineScreen(onBack, { onAction(DashboardAction.Retry) }, Modifier.weight(1f), false)
                 DashboardStatus.ERROR -> NetworkErrorScreen(
                     uiState.error, uiState.retryAfterSeconds, onBack,
                     { onAction(if (uiState.error == NetworkError.Unauthorized) DashboardAction.Reauthorize else DashboardAction.Retry) },
@@ -144,15 +146,6 @@ fun ScheduleScreen(
                         item(key = "pagination") {
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 when {
-                                    uiState.appendLoading -> CircularProgressIndicator()
-                                    uiState.appendError != null -> NetworkErrorFooter(
-                                        uiState.appendError, uiState.retryAfterSeconds,
-                                        onRetry = { onAction(when (uiState.appendError) {
-                                            NetworkError.Unauthorized -> DashboardAction.Reauthorize
-                                            is NetworkError.Conflict -> DashboardAction.Refresh
-                                            else -> DashboardAction.LoadMore
-                                        }) }
-                                    )
                                     uiState.nextCursor != null -> TextButton(
                                         onClick = { onAction(DashboardAction.LoadMore) },
                                         enabled = uiState.retryAfterSeconds == 0,

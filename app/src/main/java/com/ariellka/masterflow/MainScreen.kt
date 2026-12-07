@@ -73,6 +73,7 @@ fun MainScreen(
                                 Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share_app))
                             }
                         }
+                        if (uiState.isStale || uiState.isRefreshing) CacheStatus(uiState, onAction)
                         Column(verticalArrangement = Arrangement.spacedBy(FlowSpace.medium)) {
                             SectionTitle(stringResource(R.string.today_overview))
                             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(FlowSpace.medium)) {

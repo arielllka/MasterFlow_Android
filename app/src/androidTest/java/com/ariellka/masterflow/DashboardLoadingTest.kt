@@ -22,17 +22,26 @@ class DashboardLoadingTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { store.clear() }
     }
 
-    private fun model(timeout: Long = 10_000, loader: suspend () -> List<Appointment>): DashboardViewModel =
-        DashboardViewModel(repository = AppointmentRepository(object : AppointmentDataSource {
+    private fun model(timeout: Long = 10_000, loader: suspend () -> List<Appointment>): DashboardViewModel {
+        val state = kotlinx.coroutines.flow.MutableStateFlow(AppointmentSnapshot())
+        val local = object : AppointmentLocalDataSource {
+            override fun observe() = state
+            override suspend fun replace(appointments: List<Appointment>, services: List<Service>, clients: List<Client>, synchronizedAt: Long) {
+                state.value = AppointmentSnapshot(appointments, services, clients, synchronizedAt)
+            }
+        }
+        val remote = object : AppointmentDataSource {
             override suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage {
                 val records = loader()
-                return AppointmentPage(records, null, records.size, records.sumOf { it.price },
-                    records.firstOrNull(), records)
+                return AppointmentPage(records, null, records.size, records.sumOf { it.price }, records.firstOrNull(), records)
             }
-            override suspend fun services(): List<Service> = com.ariellka.masterflow.services
-            override suspend fun appointment(id: Int): Appointment = loader().first { it.id == id }
+            override suspend fun services() = com.ariellka.masterflow.services
+            override suspend fun clients() = emptyList<Client>()
+            override suspend fun appointment(id: Int) = loader().first { it.id == id }
             override suspend fun authorize() {}
-        }), timeoutMillis = timeout)
+        }
+        return DashboardViewModel(repository = AppointmentRepository(remote, local), timeoutMillis = timeout)
+    }
 
     private fun start(model: DashboardViewModel) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -60,15 +69,15 @@ class DashboardLoadingTest {
         var slow = true
         val model = model(timeout = 200) { if (slow) delay(5_000); appointments }
         start(model)
-        val failure = awaitResult(model, DashboardStatus.ERROR)
-        assertEquals(DashboardStatus.ERROR, failure.status)
+        val failure = awaitResult(model, DashboardStatus.OFFLINE)
+        assertEquals(DashboardStatus.OFFLINE, failure.status)
         assertTrue(failure.timedOut)
         InstrumentationRegistry.getInstrumentation().runOnMainSync { slow = false; model.refresh() }
         assertEquals(DashboardStatus.CONTENT, awaitResult(model, DashboardStatus.CONTENT).status)
     }
 
     @Test fun failedLoadBecomesError() {
-        val model = model { throw IllegalStateException("Test load failure") }
+        val model = model { throw NetworkException(NetworkError.Server(500)) }
         start(model)
         val failure = awaitResult(model, DashboardStatus.ERROR)
         assertEquals(DashboardStatus.ERROR, failure.status)

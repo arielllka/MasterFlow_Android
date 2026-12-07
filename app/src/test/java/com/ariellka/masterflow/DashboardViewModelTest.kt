@@ -54,8 +54,9 @@ class DashboardViewModelTest {
         }
         override suspend fun services(): List<Service> { delay(delayMillis); return servicesLoader() }
         override suspend fun appointment(id: Int): Appointment = loader().first { it.id == id }
+        override suspend fun clients() = listOf(Client(1, "Анна К.", "", ""), Client(2, "Мария С.", "", ""))
         override suspend fun authorize() {}
-    }), timeout).also { vm ->
+    } , MemoryLocalDataSource()), timeout).also { vm ->
         store.put("test-${key++}", vm)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
     }
@@ -72,7 +73,7 @@ class DashboardViewModelTest {
         assertEquals(anna, state.nextAppointment)
         assertEquals(2, state.appointmentCount)
         assertEquals(13, state.totalRevenue)
-        assertEquals(400L, testScheduler.currentTime)
+        assertEquals(300L, testScheduler.currentTime)
     }
 
     @Test fun noRecordsProduceAnEmptySnapshot() = runTest(dispatcher) {
@@ -85,7 +86,7 @@ class DashboardViewModelTest {
     }
 
     @Test fun exceptionsProduceAnError() = runTest(dispatcher) {
-        val vm = model(loader = { error("Source is unavailable") })
+        val vm = model(loader = { throw NetworkException(NetworkError.Server(500)) })
         vm.refresh()
         advanceUntilIdle()
         assertEquals(DashboardStatus.ERROR, vm.uiState.value.status)
@@ -102,7 +103,7 @@ class DashboardViewModelTest {
                     recordsCancelled = !currentCoroutineContext().isActive
                 }
             },
-            servicesLoader = { if (failServices) error("Catalog is unavailable"); services }
+            servicesLoader = { if (failServices) throw NetworkException(NetworkError.Server(500)); services }
         )
         catalogModel.loadOnce()
         advanceUntilIdle()
@@ -121,7 +122,7 @@ class DashboardViewModelTest {
         vm.refresh()
         advanceTimeBy(DashboardViewModel.SEARCH_DEBOUNCE_MILLIS + 201)
         runCurrent()
-        assertEquals(DashboardStatus.ERROR, vm.uiState.value.status)
+        assertEquals(DashboardStatus.OFFLINE, vm.uiState.value.status)
         assertTrue(vm.uiState.value.timedOut)
         slow = false
         vm.onAction(DashboardAction.Retry)
@@ -207,8 +208,8 @@ class DashboardViewModelTest {
         assertEquals(0, cancellations)
         advanceTimeBy(1)
         runCurrent()
-        assertEquals(2, loads)
-        assertEquals(1, cancellations)
+        assertEquals(1, loads)
+        assertEquals(0, cancellations)
         assertEquals(DashboardStatus.LOADING, vm.uiState.value.status)
         advanceUntilIdle()
         assertEquals(DashboardStatus.CONTENT, vm.uiState.value.status)
@@ -249,35 +250,26 @@ class DashboardViewModelTest {
         assertEquals(1, loads)
     }
 
-    @Test fun nextPageFailureKeepsExistingItemsAndRetriesTheSameCursor() = runTest(dispatcher) {
-        var failNext = true
-        val requestedCursors = mutableListOf<String?>()
-        val vm = model(source = object : AppointmentDataSource {
-            override suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage {
-                requestedCursors.add(cursor)
-                if (cursor != null && failNext) throw NetworkException(NetworkError.Server(500))
-                return AppointmentPage(if (cursor == null) listOf(anna) else listOf(maria),
-                    if (cursor == null) "page2" else null, 2, 13, anna, listOf(anna, maria))
-            }
-            override suspend fun services() = com.ariellka.masterflow.services
-            override suspend fun appointment(id: Int) = anna
-            override suspend fun authorize() {}
+    @Test fun failedRefreshKeepsCachedItemsAndLocalPaginationStillWorks() = runTest(dispatcher) {
+        var fail = false
+        val records = listOf(anna, maria, anna.copy(id = 3), maria.copy(id = 4))
+        val vm = model(loader = {
+            if (fail) throw NetworkException(NetworkError.Server(500))
+            records
         })
         vm.loadOnce()
         advanceUntilIdle()
-        vm.onAction(DashboardAction.LoadMore)
+        assertEquals(3, vm.uiState.value.scheduleAppointments.size)
+        fail = true
+        vm.onAction(DashboardAction.Refresh)
         advanceUntilIdle()
         assertEquals(DashboardStatus.CONTENT, vm.uiState.value.status)
-        assertEquals(listOf(anna), vm.uiState.value.scheduleAppointments)
-        assertEquals(NetworkError.Server(500), vm.uiState.value.appendError)
-        assertEquals("page2", vm.uiState.value.nextCursor)
-        failNext = false
+        assertEquals(NetworkError.Server(500), vm.uiState.value.error)
+        assertTrue(vm.uiState.value.isStale)
         vm.onAction(DashboardAction.LoadMore)
         advanceUntilIdle()
-        assertEquals(listOf(anna, maria), vm.uiState.value.scheduleAppointments)
-        assertNull(vm.uiState.value.appendError)
+        assertEquals(4, vm.uiState.value.scheduleAppointments.size)
         assertNull(vm.uiState.value.nextCursor)
-        assertEquals(listOf(null, "page2", "page2"), requestedCursors)
     }
 
     @Test fun rateLimitBlocksRetryUntilWaitingPeriodHasPassed() = runTest(dispatcher) {

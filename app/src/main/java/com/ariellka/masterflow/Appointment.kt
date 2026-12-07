@@ -8,5 +8,7 @@ data class Appointment(
     val serviceName: String,
     val startTime: LocalTime,
     val durationMinutes: Int,
-    val price: Int
+    val price: Int,
+    val clientId: Int = 0,
+    val serviceId: Int = 0
 )

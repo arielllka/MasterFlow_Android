@@ -18,6 +18,7 @@ import retrofit2.Response
 interface AppointmentDataSource {
     suspend fun page(query: String, serviceId: Int, cursor: String?): AppointmentPage
     suspend fun services(): List<Service>
+    suspend fun clients(): List<Client>
     suspend fun appointment(id: Int): Appointment
     suspend fun authorize()
 }
@@ -54,6 +55,11 @@ class AppointmentRemoteDataSource(
     override suspend fun services(): List<Service> {
         ensureSession()
         return mapData { request { api.services() }.map { it.toDomain() } }
+    }
+
+    override suspend fun clients(): List<Client> {
+        ensureSession()
+        return mapData { request { api.clients() }.map { it.toDomain() } }
     }
 
     override suspend fun appointment(id: Int): Appointment {

@@ -21,6 +21,9 @@ interface AppointmentApi {
     @GET("services")
     suspend fun services(): Response<List<ServiceDto>>
 
+    @GET("clients")
+    suspend fun clients(): Response<List<ClientDto>>
+
     @GET("appointments/{id}")
     suspend fun appointment(@Path("id") id: Int): Response<AppointmentDto>
 }
