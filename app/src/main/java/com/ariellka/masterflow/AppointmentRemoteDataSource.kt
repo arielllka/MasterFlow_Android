@@ -92,7 +92,7 @@ class AppointmentRemoteDataSource(
                     delay(retryDelayMillis * (1L shl retries++))
                     continue
                 }
-                throw NetworkException(if (error is InterruptedIOException) NetworkError.Timeout else NetworkError.Connection)
+                throw NetworkException(if (error is InterruptedIOException) NetworkError.Timeout else NetworkError.Connection, error)
             }
             if (response.isSuccessful) return response.body() ?: throw NetworkException(NetworkError.InvalidData)
             val error = runCatching { response.errorBody()?.use { body ->

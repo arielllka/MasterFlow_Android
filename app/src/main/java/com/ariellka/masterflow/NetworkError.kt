@@ -12,4 +12,4 @@ sealed interface NetworkError {
     data class Unexpected(val status: Int) : NetworkError
 }
 
-class NetworkException(val error: NetworkError) : Exception()
+class NetworkException(val error: NetworkError, cause: Throwable? = null) : Exception(cause)
