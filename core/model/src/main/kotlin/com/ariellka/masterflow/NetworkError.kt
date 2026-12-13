@@ -1,6 +1,7 @@
 package com.ariellka.masterflow
 
 sealed interface NetworkError {
+    data object LocalNetworkPermissionRequired : NetworkError
     data object Unauthorized : NetworkError
     data object NotFound : NetworkError
     data class Conflict(val code: String?) : NetworkError

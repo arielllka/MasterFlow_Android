@@ -1,5 +1,13 @@
 <resources>
     <string name="clients_title">Клиенты</string>
+    <string name="clients_network_permission">Доступ к локальной сети не разрешён. Сохранённые клиенты остаются доступны.</string>
+    <string name="clients_allow_network">Разрешить доступ</string>
+    <string name="clients_share">Поделиться CSV</string>
+    <string name="clients_exporting">Подготовка файла…</string>
+    <string name="clients_export_error">Не удалось подготовить или открыть файл. Попробуйте ещё раз.</string>
+    <string name="clients_column_name">Имя</string>
+    <string name="clients_column_phone">Телефон</string>
+    <string name="clients_column_email">Почта</string>
     <string name="clients_back">Назад</string>
     <string name="clients_refresh">Обновить</string>
     <string name="clients_search">Имя или телефон</string>

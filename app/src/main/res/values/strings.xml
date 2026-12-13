@@ -1,4 +1,6 @@
 <resources>
+    <string name="local_network_required">Доступ к локальной сети не разрешён. Разрешите его, чтобы подключиться к серверу. Сохранённые данные доступны без разрешения.</string>
+    <string name="allow_local_network">Разрешить доступ</string>
     <string name="app_name">Master Flow</string>
     <string name="invalid_link">Некорректная ссылка</string>
     <string name="back">Назад</string>

@@ -1,5 +1,7 @@
 
 <resources>
+    <string name="local_network_required">Local network access is not allowed. Allow it to connect to the server. Saved data remains available without permission.</string>
+    <string name="allow_local_network">Allow access</string>
     <string name="app_name">Master Flow</string>
     <string name="invalid_link">Invalid link</string>
     <string name="back">Back</string>

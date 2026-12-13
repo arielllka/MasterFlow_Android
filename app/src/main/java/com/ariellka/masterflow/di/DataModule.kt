@@ -11,6 +11,10 @@ import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
 import com.ariellka.masterflow.data.SessionToken
 
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.ariellka.masterflow.BackgroundSyncManager
@@ -42,7 +46,14 @@ object DataModule {
     @Provides @Singleton fun synchronizationMutex() = Mutex()
 
     @Provides @Singleton
-    fun remote(token: SessionToken): AppointmentDataSource = NetworkClient.create(token = token)
+    fun networkAccess(@ApplicationContext context: Context): () -> Boolean = {
+        Build.VERSION.SDK_INT < 37 || ContextCompat.checkSelfPermission(context,
+            Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+    }
+
+    @Provides @Singleton
+    fun remote(token: SessionToken, canAccessNetwork: () -> Boolean): AppointmentDataSource =
+        NetworkClient.create(token = token, canAccessNetwork = canAccessNetwork)
 
     @Provides @Singleton
     fun local(dao: AppointmentDao): AppointmentLocalDataSource = RoomAppointmentLocalDataSource(dao)
@@ -52,8 +63,9 @@ object DataModule {
         AppointmentRepository(remote, local, syncMutex = mutex)
 
     @Provides @Singleton @SyncRepository
-    fun syncRepository(token: SessionToken, local: AppointmentLocalDataSource, mutex: Mutex) =
-        AppointmentRepository(NetworkClient.create(token = token, maxGetRetries = 0), local, syncMutex = mutex)
+    fun syncRepository(token: SessionToken, local: AppointmentLocalDataSource, mutex: Mutex, canAccessNetwork: () -> Boolean) =
+        AppointmentRepository(NetworkClient.create(token = token, maxGetRetries = 0, canAccessNetwork = canAccessNetwork),
+            local, syncMutex = mutex)
 
     @Provides @Singleton
     fun workManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)

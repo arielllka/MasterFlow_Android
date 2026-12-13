@@ -3,12 +3,19 @@ package com.ariellka.masterflow
 import com.ariellka.masterflow.data.ThemePreferences
 
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +35,34 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     @Inject lateinit var preferences: ThemePreferences
     private val dashboard: DashboardViewModel by viewModels()
+    private var pendingNetworkAction: (() -> Unit)? = null
+    private var networkPermissionRequested = false
+    private val networkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val action = pendingNetworkAction
+        pendingNetworkAction = null
+        if (granted) (action ?: { dashboard.refresh() })()
+    }
+    private val networkSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val action = pendingNetworkAction
+        pendingNetworkAction = null
+        if (Build.VERSION.SDK_INT < 37 || ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) action?.invoke()
+    }
+
+    private fun requestNetworkAccess(onGranted: () -> Unit) {
+        if (Build.VERSION.SDK_INT < 37 || ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) {
+            onGranted()
+            return
+        }
+        pendingNetworkAction = onGranted
+        if (networkPermissionRequested && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_LOCAL_NETWORK)) {
+            networkSettings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        } else {
+            networkPermissionRequested = true
+            networkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        }
+    }
     private var incomingLink by mutableStateOf<String?>(null)
     private var incomingLinkVersion by mutableIntStateOf(0)
 
@@ -44,6 +79,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by preferences.theme.collectAsStateWithLifecycle(initialValue = "system")
             DashboardRoute(
                 viewModel = dashboard,
+                onRequestNetworkAccess = ::requestNetworkAccess,
                 initialLink = incomingLink,
                 linkVersion = incomingLinkVersion,
                 onExit = { finish() },

@@ -30,7 +30,8 @@ fun MasterFlowApp(
     initialThemeMode: String = "system",
     onThemeChanged: (String) -> Unit = {},
     onDarkThemeChanged: (Boolean) -> Unit = {},
-    onExit: () -> Unit = {}
+    onExit: () -> Unit = {},
+    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() }
 ) {
     val backStack = rememberNavBackStack(*initialBackStack(initialLink).toTypedArray())
     val destination = backStack.lastOrNull() as? AppDestination ?: AppDestination.Home
@@ -129,7 +130,7 @@ fun MasterFlowApp(
                             { onAction(DashboardAction.RetryDetail) })
                     }
                     entry<AppDestination.Clients> {
-                        ClientsRoute(onBack = goBack)
+                        ClientsRoute(onBack = goBack, onRequestNetworkAccess = onRequestNetworkAccess)
                     }
                     entry<AppDestination.Services> {
                         ServicesScreen(uiState, onAction, goBack)

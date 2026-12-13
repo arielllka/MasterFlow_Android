@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.ariellka.masterflow.ui.theme.FlowSpace
 
 private fun errorMessage(error: NetworkError?) = when (error) {
+    NetworkError.LocalNetworkPermissionRequired -> R.string.local_network_required
     NetworkError.Unauthorized -> R.string.auth_error_message
     NetworkError.NotFound -> R.string.appointment_not_found_message
     is NetworkError.Conflict -> R.string.conflict_message
@@ -25,6 +26,7 @@ private fun errorMessage(error: NetworkError?) = when (error) {
 }
 
 private fun errorAction(error: NetworkError?) = when (error) {
+    NetworkError.LocalNetworkPermissionRequired -> R.string.allow_local_network
     NetworkError.Unauthorized -> R.string.reauthorize
     is NetworkError.Conflict -> R.string.refresh
     else -> R.string.retry

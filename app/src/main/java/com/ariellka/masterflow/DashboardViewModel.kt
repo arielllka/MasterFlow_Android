@@ -76,7 +76,9 @@ class DashboardViewModel @Inject constructor(
             }
             viewModelScope.launch {
                 repository.snapshots.collect { snapshot ->
+                    val refreshed = snapshot.lastSuccessfulSync != null && snapshot.lastSuccessfulSync != cached.lastSuccessfulSync
                     cached = snapshot
+                    if (refreshed) results.update { it.copy(error = null, timedOut = false) }
                     publishSnapshot()
                 }
             }

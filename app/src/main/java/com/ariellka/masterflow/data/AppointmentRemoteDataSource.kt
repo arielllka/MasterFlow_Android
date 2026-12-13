@@ -36,7 +36,8 @@ class AppointmentRemoteDataSource(
     private val token: SessionToken,
     private val clock: Clock = Clock.systemUTC(),
     private val retryDelayMillis: Long = 250,
-    private val maxGetRetries: Int = 2
+    private val maxGetRetries: Int = 2,
+    private val canAccessNetwork: () -> Boolean = { true }
 ) : AppointmentDataSource {
     private val sessionMutex = Mutex()
 
@@ -91,6 +92,7 @@ class AppointmentRemoteDataSource(
         var retries = 0
         while (true) {
             currentCoroutineContext().ensureActive()
+            if (!canAccessNetwork()) throw NetworkException(NetworkError.LocalNetworkPermissionRequired)
             val response = try {
                 call()
             } catch (cancelled: CancellationException) {

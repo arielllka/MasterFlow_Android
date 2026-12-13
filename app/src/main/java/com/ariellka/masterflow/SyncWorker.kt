@@ -66,6 +66,7 @@ class SyncWorker @AssistedInject constructor(
         const val MAX_ATTEMPTS = 3
 
         private fun errorCode(error: NetworkError): String = when (error) {
+            NetworkError.LocalNetworkPermissionRequired -> "permission"
             NetworkError.Connection -> "connection"
             NetworkError.Timeout -> "timeout"
             NetworkError.Unauthorized -> "unauthorized"

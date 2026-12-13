@@ -104,8 +104,9 @@ fun BackgroundSyncScreen(uiState: DashboardUiState, onAction: (DashboardAction) 
             Button(onClick = { onAction(DashboardAction.StartBackgroundSync) },
                 enabled = !active && !uiState.backgroundActionPending && waitingSeconds == 0L,
                 modifier = Modifier.fillMaxWidth().testTag("sync-start"), shape = FlowCorners.button) {
-                Text(stringResource(if (operation?.status == SyncStatus.FAILED || operation?.status == SyncStatus.CANCELLED)
-                    R.string.retry else R.string.sync_start))
+                Text(stringResource(if (operation?.errorCode == "permission") R.string.allow_local_network
+                    else if (operation?.status == SyncStatus.FAILED || operation?.status == SyncStatus.CANCELLED)
+                        R.string.retry else R.string.sync_start))
             }
             if (active) OutlinedButton(onClick = { onAction(DashboardAction.CancelBackgroundSync) },
                 enabled = !uiState.backgroundActionPending, modifier = Modifier.fillMaxWidth().testTag("sync-cancel")) {
@@ -127,6 +128,7 @@ fun BackgroundSyncScreen(uiState: DashboardUiState, onAction: (DashboardAction) 
 }
 
 private fun syncErrorMessage(code: String): Int = when (code) {
+    "permission" -> R.string.local_network_required
     "connection" -> R.string.network_connection_message
     "timeout" -> R.string.timeout_message
     "server" -> R.string.server_error_message

@@ -19,7 +19,8 @@ fun DashboardRoute(
     initialThemeMode: String,
     onThemeChanged: (String) -> Unit,
     onDarkThemeChanged: (Boolean) -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -37,7 +38,16 @@ fun DashboardRoute(
         linkVersion = linkVersion,
         onShare = onShare,
         uiState = uiState,
-        onAction = viewModel::onAction,
+        onAction = { action ->
+            val requiresNetwork = action == DashboardAction.Refresh || action == DashboardAction.Retry ||
+                action == DashboardAction.Reauthorize || action == DashboardAction.StartBackgroundSync ||
+                action == DashboardAction.RetryDetail
+            if (requiresNetwork && (uiState.error == NetworkError.LocalNetworkPermissionRequired ||
+                        uiState.backgroundSync?.errorCode == "permission")) {
+                onRequestNetworkAccess { viewModel.onAction(action) }
+            } else viewModel.onAction(action)
+        },
+        onRequestNetworkAccess = onRequestNetworkAccess,
         initialThemeMode = initialThemeMode,
         onThemeChanged = onThemeChanged,
         onDarkThemeChanged = onDarkThemeChanged,
