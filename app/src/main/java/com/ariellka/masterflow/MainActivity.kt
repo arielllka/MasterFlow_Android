@@ -28,8 +28,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         incomingLink = intent.dataString
-        val preferences = ThemePreferences(applicationContext)
-        val dashboard = ViewModelProvider(this, DashboardViewModel.Factory)[DashboardViewModel::class.java]
+        val container = (application as MasterFlowApplication).container
+        val preferences = container.themePreferences
+        val dashboard = ViewModelProvider(this, container.dashboardFactory)[DashboardViewModel::class.java]
 
         // CoroutineScope(Dispatchers.IO).launch {
             // suspend

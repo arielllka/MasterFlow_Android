@@ -2,12 +2,7 @@ package com.ariellka.masterflow
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -253,13 +248,5 @@ class DashboardViewModel(
         const val LOAD_TIMEOUT_MILLIS = 15_000L
         const val PAGE_SIZE = 3
 
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val app = checkNotNull(this[APPLICATION_KEY])
-                val local = RoomAppointmentLocalDataSource(MasterFlowDatabase.get(app).appointmentDao())
-                DashboardViewModel(createSavedStateHandle(), AppointmentRepository(NetworkClient.create(), local),
-                    backgroundSyncManager = BackgroundSyncManager.get(app))
-            }
-        }
     }
 }

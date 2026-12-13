@@ -3,9 +3,13 @@ package com.ariellka.masterflow
 import android.app.Application
 
 class MasterFlowApplication : Application() {
+    lateinit var container: AppContainer
+        private set
+
     override fun onCreate() {
         super.onCreate()
-        SyncNotifications(this).createChannel()
-        BackgroundSyncManager.get(this).startObserving()
+        container = AppContainer(this)
+        container.notifications.createChannel()
+        container.backgroundSyncManager.startObserving()
     }
 }
