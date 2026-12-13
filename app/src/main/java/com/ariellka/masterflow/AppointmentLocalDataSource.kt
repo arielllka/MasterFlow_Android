@@ -1,6 +1,9 @@
 package com.ariellka.masterflow
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 data class AppointmentSnapshot(
@@ -25,11 +28,11 @@ class RoomAppointmentLocalDataSource(private val dao: AppointmentDao) : Appointm
             cache.clients.map { Client(it.id, it.name, it.phone, it.email, it.notes) }.sortedBy { it.id },
             cache.sync.lastSuccessfulSync
         )
-    }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun replace(
         appointments: List<Appointment>, services: List<Service>, clients: List<Client>, synchronizedAt: Long
-    ) {
+    ) = withContext(Dispatchers.IO) {
         val records = appointments.map { record ->
             val clientId = record.clientId.takeIf { it > 0 }
                 ?: clients.firstOrNull { it.name == record.clientName }?.id
