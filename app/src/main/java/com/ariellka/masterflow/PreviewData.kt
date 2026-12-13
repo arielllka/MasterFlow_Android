@@ -3,7 +3,6 @@ package com.ariellka.masterflow
 import java.time.LocalDate
 import java.time.LocalTime
 
-
 private val previewAnna = Appointment(1, "Анна К.", "Услуга", LocalTime.of(14, 30), 60, 3, 1, 1)
 private val previewMaria = Appointment(2, "Мария С.", "Услуга", LocalTime.of(15, 30), 60, 3, 2, 1)
 private val previewOlga = Appointment(42, "Ольга М.", "Услуга", LocalTime.of(16, 30), 60, 3, 3, 1)

@@ -1,5 +1,8 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.AppointmentRepository
+import com.ariellka.masterflow.data.AppointmentSnapshot
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,12 +26,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.milliseconds
+import com.ariellka.masterflow.di.DashboardTimeout
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
-class DashboardViewModel(
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     private val repository: AppointmentRepository,
-    private val timeoutMillis: Long = LOAD_TIMEOUT_MILLIS,
+    @param:DashboardTimeout private val timeoutMillis: Long = LOAD_TIMEOUT_MILLIS,
     private val backgroundSyncManager: BackgroundSyncManager? = null
 ) : ViewModel() {
     val query: StateFlow<String> = savedStateHandle.getStateFlow(SEARCH_QUERY_KEY, "")

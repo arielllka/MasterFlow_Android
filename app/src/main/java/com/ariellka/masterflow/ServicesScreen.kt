@@ -14,34 +14,6 @@ import com.ariellka.masterflow.ui.theme.FlowCorners
 import com.ariellka.masterflow.ui.theme.FlowSpace
 
 @Composable
-fun ClientsScreen(uiState: DashboardUiState, onAction: (DashboardAction) -> Unit, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(FlowSpace.page), verticalArrangement = Arrangement.spacedBy(FlowSpace.medium)) {
-        CatalogHeader(stringResource(R.string.clients), uiState, onAction, onBack)
-        CacheStatus(uiState, onAction)
-        if (uiState.lastSuccessfulSync == null && uiState.clients.isEmpty()) {
-            CatalogState(uiState, onAction, onBack, Modifier.weight(1f))
-        } else if (uiState.clients.isEmpty()) {
-            FlowStateScreen(AppLinks.EMPTY, onBack, {}, Modifier.weight(1f), showPrimaryAction = false, showBackButton = false)
-        } else {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("clients-list"),
-                verticalArrangement = Arrangement.spacedBy(FlowSpace.medium)) {
-                items(uiState.clients, key = { it.id }) { client ->
-                    Surface(shape = FlowCorners.card, color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().testTag("client-${client.id}")) {
-                        Column(Modifier.padding(FlowSpace.page), verticalArrangement = Arrangement.spacedBy(FlowSpace.small)) {
-                            Text(client.name, style = MaterialTheme.typography.titleMedium)
-                            ClientInformation(client)
-                            Text(stringResource(R.string.client_appointments,
-                                uiState.appointments.count { it.clientId == client.id }), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun ClientInformation(client: Client) {
     if (client.phone.isNotBlank()) Text(stringResource(R.string.client_phone, client.phone), style = MaterialTheme.typography.bodyMedium)
     if (client.email.isNotBlank()) Text(stringResource(R.string.client_email, client.email), style = MaterialTheme.typography.bodyMedium)

@@ -1,0 +1,19 @@
+<resources>
+    <string name="clients_title">Clients</string>
+    <string name="clients_back">Back</string>
+    <string name="clients_refresh">Refresh</string>
+    <string name="clients_search">Name or phone</string>
+    <string name="clients_retry">Try again</string>
+    <string name="clients_sign_in">Sign in again</string>
+    <string name="clients_session_expired">Your session has expired. Sign in again to refresh clients.</string>
+    <string name="clients_invalid_data">The server returned invalid data.</string>
+    <string name="clients_rate_limited">Too many requests. Wait before trying again.</string>
+    <string name="clients_load_error">Could not load clients. Check your connection and try again.</string>
+    <string name="clients_refresh_error">Could not refresh clients. Saved data is shown.</string>
+    <string name="clients_empty">No clients yet</string>
+    <string name="clients_not_found">No clients found</string>
+    <string name="clients_phone">Phone: %1$s</string>
+    <string name="clients_email">Email: %1$s</string>
+    <string name="clients_notes">Note: %1$s</string>
+    <string name="clients_appointments">Appointments in schedule: %1$d</string>
+</resources>

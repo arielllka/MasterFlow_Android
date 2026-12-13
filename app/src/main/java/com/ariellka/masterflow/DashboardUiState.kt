@@ -4,7 +4,6 @@ import java.time.LocalDate
 
 enum class DashboardStatus { LOADING, CONTENT, EMPTY, EMPTY_SEARCH, ERROR, OFFLINE }
 
-
 data class DashboardUiState(
     val status: DashboardStatus = DashboardStatus.LOADING,
     val date: LocalDate = dashboardDate,

@@ -1,4 +1,7 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
+
+import com.ariellka.masterflow.BackgroundSyncEntity
+import com.ariellka.masterflow.SyncStatus
 
 import androidx.room.Dao
 import androidx.room.Query

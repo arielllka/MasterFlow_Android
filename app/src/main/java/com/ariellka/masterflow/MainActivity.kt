@@ -1,16 +1,20 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.ThemePreferences
+
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,7 +24,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var preferences: ThemePreferences
+    private val dashboard: DashboardViewModel by viewModels()
     private var incomingLink by mutableStateOf<String?>(null)
     private var incomingLinkVersion by mutableIntStateOf(0)
 
@@ -28,9 +35,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         incomingLink = intent.dataString
-        val container = (application as MasterFlowApplication).container
-        val preferences = container.themePreferences
-        val dashboard = ViewModelProvider(this, container.dashboardFactory)[DashboardViewModel::class.java]
 
         // CoroutineScope(Dispatchers.IO).launch {
             // suspend

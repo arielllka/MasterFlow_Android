@@ -1,5 +1,7 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.feature.clients.ui.ClientsScreen
+import com.ariellka.masterflow.feature.clients.ui.ClientsUiState
 import android.content.res.Configuration
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,7 +19,9 @@ private fun BackgroundSyncPreview() {
 @Preview(name = "Клиенты", group = "План", widthDp = 412, heightDp = 917)
 @Composable
 private fun ClientsPreview() {
-    MasterFlowTheme { Surface { ClientsScreen(previewDashboardState, {}, {}) } }
+    MasterFlowTheme { Surface { ClientsScreen(ClientsUiState(clients = previewDashboardState.clients,
+        appointmentCounts = previewDashboardState.appointments.groupingBy { it.clientId }.eachCount(),
+        lastSuccessfulSync = previewDashboardState.lastSuccessfulSync), {}) } }
 }
 
 @Preview(name = "Нет сети и кэша", group = "Состояния", widthDp = 412, heightDp = 917)

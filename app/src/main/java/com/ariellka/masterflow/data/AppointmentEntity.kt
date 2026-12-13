@@ -1,4 +1,6 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
+
+import com.ariellka.masterflow.Appointment
 
 import androidx.room.ColumnInfo
 import androidx.room.Embedded

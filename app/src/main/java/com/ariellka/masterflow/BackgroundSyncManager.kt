@@ -1,6 +1,8 @@
 package com.ariellka.masterflow
 
-import android.content.Context
+import com.ariellka.masterflow.data.BackgroundSyncDao
+import com.ariellka.masterflow.data.MasterFlowDatabase
+
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -99,12 +101,5 @@ class BackgroundSyncManager(
         const val CREATED_KEY = "requested_at"
         const val CREATED_TAG = "sync-created:"
         const val PROGRESS_KEY = "progress"
-        @Volatile private var instance: BackgroundSyncManager? = null
-
-        fun get(context: Context): BackgroundSyncManager = instance ?: synchronized(this) {
-            instance ?: BackgroundSyncManager(WorkManager.getInstance(context.applicationContext),
-                MasterFlowDatabase.get(context).backgroundSyncDao(), SyncNotifications(context.applicationContext))
-                .also { instance = it }
-        }
     }
 }

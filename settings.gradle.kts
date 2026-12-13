@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Master Flow"
 include(":app")
+include(":core:model", ":feature:clients")

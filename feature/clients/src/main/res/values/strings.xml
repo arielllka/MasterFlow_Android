@@ -1,0 +1,19 @@
+<resources>
+    <string name="clients_title">Клиенты</string>
+    <string name="clients_back">Назад</string>
+    <string name="clients_refresh">Обновить</string>
+    <string name="clients_search">Имя или телефон</string>
+    <string name="clients_retry">Повторить</string>
+    <string name="clients_sign_in">Войти снова</string>
+    <string name="clients_session_expired">Сессия истекла. Войдите снова, чтобы обновить клиентов.</string>
+    <string name="clients_invalid_data">Сервер вернул некорректные данные.</string>
+    <string name="clients_rate_limited">Слишком много запросов. Подождите перед повторной попыткой.</string>
+    <string name="clients_load_error">Не удалось загрузить клиентов. Проверьте соединение и повторите попытку.</string>
+    <string name="clients_refresh_error">Не удалось обновить клиентов. Показаны сохранённые данные.</string>
+    <string name="clients_empty">Клиентов пока нет</string>
+    <string name="clients_not_found">Клиенты не найдены</string>
+    <string name="clients_phone">Телефон: %1$s</string>
+    <string name="clients_email">Почта: %1$s</string>
+    <string name="clients_notes">Заметка: %1$s</string>
+    <string name="clients_appointments">Записей в расписании: %1$d</string>
+</resources>

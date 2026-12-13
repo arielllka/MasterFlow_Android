@@ -1,4 +1,4 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
 
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json

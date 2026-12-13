@@ -13,6 +13,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import com.ariellka.masterflow.feature.clients.ui.ClientsRoute
 import com.ariellka.masterflow.ui.theme.FlowSpace
 import com.ariellka.masterflow.ui.theme.MasterFlowTheme
 
@@ -80,6 +83,7 @@ fun MasterFlowApp(
             val screenModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
             NavDisplay(
                 backStack = backStack,
+                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                 modifier = screenModifier,
                 onBack = goBack,
                 entryProvider = entryProvider {
@@ -125,7 +129,7 @@ fun MasterFlowApp(
                             { onAction(DashboardAction.RetryDetail) })
                     }
                     entry<AppDestination.Clients> {
-                        ClientsScreen(uiState, onAction, goBack)
+                        ClientsRoute(onBack = goBack)
                     }
                     entry<AppDestination.Services> {
                         ServicesScreen(uiState, onAction, goBack)

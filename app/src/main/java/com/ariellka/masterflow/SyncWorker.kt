@@ -1,5 +1,8 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.AppointmentRepository
+import com.ariellka.masterflow.data.BackgroundSyncDao
+
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -7,12 +10,18 @@ import androidx.work.workDataOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
+import androidx.hilt.work.HiltWorker
+import com.ariellka.masterflow.di.SyncRepository
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
-class SyncWorker @JvmOverloads constructor(
-    context: Context,
-    parameters: WorkerParameters,
-    private val repository: AppointmentRepository = createBackgroundRepository(context),
-    private val dao: BackgroundSyncDao = MasterFlowDatabase.get(context).backgroundSyncDao()
+@HiltWorker
+class SyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted parameters: WorkerParameters,
+    @param:SyncRepository private val repository: AppointmentRepository,
+    private val dao: BackgroundSyncDao,
+    private val notifications: SyncNotifications = SyncNotifications(context)
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val key = id.toString()
@@ -30,7 +39,7 @@ class SyncWorker @JvmOverloads constructor(
                 repository.refresh(force = true, requestedAt = requestedAt) { progress ->
                     dao.progress(key, progress, System.currentTimeMillis())
                     setProgress(workDataOf(BackgroundSyncManager.PROGRESS_KEY to progress))
-                    SyncNotifications(applicationContext).showRunning(progress)
+                    notifications.showRunning(progress)
                 }
             }
             dao.finish(key, SyncStatus.SUCCEEDED, System.currentTimeMillis())
@@ -55,10 +64,6 @@ class SyncWorker @JvmOverloads constructor(
 
     companion object {
         const val MAX_ATTEMPTS = 3
-
-        private fun createBackgroundRepository(context: Context): AppointmentRepository = AppointmentRepository(
-            NetworkClient.create(maxGetRetries = 0),
-            RoomAppointmentLocalDataSource(MasterFlowDatabase.get(context).appointmentDao()))
 
         private fun errorCode(error: NetworkError): String = when (error) {
             NetworkError.Connection -> "connection"

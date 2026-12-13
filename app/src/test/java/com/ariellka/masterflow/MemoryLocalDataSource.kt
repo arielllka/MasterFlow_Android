@@ -1,5 +1,8 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.AppointmentLocalDataSource
+import com.ariellka.masterflow.data.AppointmentSnapshot
+
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MemoryLocalDataSource(initial: AppointmentSnapshot = AppointmentSnapshot()) : AppointmentLocalDataSource {

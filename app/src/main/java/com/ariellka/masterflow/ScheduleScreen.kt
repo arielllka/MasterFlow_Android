@@ -29,7 +29,6 @@ import com.ariellka.masterflow.ui.theme.FlowCorners
 import com.ariellka.masterflow.ui.theme.FlowSpace
 import java.time.format.DateTimeFormatter
 
-
 @Composable
 fun ScheduleScreen(
     uiState: DashboardUiState,

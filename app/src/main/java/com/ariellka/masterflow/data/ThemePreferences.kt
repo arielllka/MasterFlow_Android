@@ -1,4 +1,4 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
 
 import android.content.Context
 import androidx.datastore.preferences.SharedPreferencesMigration
@@ -9,13 +9,17 @@ import java.io.IOException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.core.emptyPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private val Context.settingsStore by preferencesDataStore(
     name = "settings",
     produceMigrations = { context -> listOf(SharedPreferencesMigration(context, "masterflow", setOf("theme"))) }
 )
 
-class ThemePreferences(context: Context) {
+@Singleton
+class ThemePreferences @Inject constructor(@ApplicationContext context: Context) {
     private val store = context.applicationContext.settingsStore
     private val themeKey = stringPreferencesKey("theme")
     val theme = store.data.catch { error ->

@@ -3,7 +3,6 @@ package com.ariellka.masterflow
 import java.time.LocalDate
 import java.time.LocalTime
 
-
 val dashboardDate: LocalDate = LocalDate.now()
 const val dashboardCurrency: String = "\$"
 

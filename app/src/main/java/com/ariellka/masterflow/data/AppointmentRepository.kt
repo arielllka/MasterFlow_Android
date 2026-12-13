@@ -1,4 +1,8 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
+
+import com.ariellka.masterflow.Appointment
+import com.ariellka.masterflow.NetworkError
+import com.ariellka.masterflow.NetworkException
 
 import java.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,7 +30,8 @@ class AppointmentRepository(
     private val local: AppointmentLocalDataSource,
     private val clock: Clock = Clock.systemUTC(),
     val cacheMaxAgeMillis: Long = CACHE_MAX_AGE_MILLIS,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val syncMutex: Mutex = Mutex()
 ) {
     val snapshots = local.observe()
 
@@ -79,7 +84,6 @@ class AppointmentRepository(
     suspend fun authorize() = withContext(ioDispatcher) { source.authorize() }
 
     companion object {
-        private val syncMutex = Mutex()
         const val CACHE_MAX_AGE_MILLIS = 60_000L
     }
 }

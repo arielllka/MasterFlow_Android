@@ -1,5 +1,12 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.AppointmentDataSource
+import com.ariellka.masterflow.data.AppointmentPage
+import com.ariellka.masterflow.data.AppointmentRepository
+import com.ariellka.masterflow.data.BackgroundSyncDao
+import com.ariellka.masterflow.data.MasterFlowDatabase
+import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
+
 import android.app.NotificationManager
 import android.app.Application
 import android.content.Context

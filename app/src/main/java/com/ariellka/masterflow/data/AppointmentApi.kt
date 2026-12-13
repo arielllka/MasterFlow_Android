@@ -1,4 +1,4 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
 
 import retrofit2.Response
 import retrofit2.http.GET

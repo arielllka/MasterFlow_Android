@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -50,6 +51,13 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":feature:clients"))
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.work)
+    implementation(libs.lifecycle.navigation3)
+    ksp(libs.hilt.compiler)
+    ksp(libs.hilt.work.compiler)
     implementation(libs.work.runtime)
     testImplementation(libs.work.testing)
     implementation(libs.room.runtime)

@@ -1,4 +1,10 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
+
+import com.ariellka.masterflow.Appointment
+import com.ariellka.masterflow.Client
+import com.ariellka.masterflow.Service
+import com.ariellka.masterflow.NetworkError
+import com.ariellka.masterflow.NetworkException
 
 import java.io.IOException
 import java.io.InterruptedIOException

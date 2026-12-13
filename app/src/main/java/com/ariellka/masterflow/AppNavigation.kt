@@ -1,6 +1,5 @@
 package com.ariellka.masterflow
 
-
 import androidx.navigation3.runtime.NavKey
 
 internal fun initialBackStack(link: String?): List<AppDestination> = when (val destination = AppLinks.resolve(link)) {

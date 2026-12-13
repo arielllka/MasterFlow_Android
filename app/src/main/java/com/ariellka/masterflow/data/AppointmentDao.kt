@@ -1,4 +1,4 @@
-package com.ariellka.masterflow
+package com.ariellka.masterflow.data
 
 import androidx.room.Dao
 import androidx.room.Query

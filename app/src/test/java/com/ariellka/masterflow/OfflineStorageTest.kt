@@ -1,5 +1,17 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.data.AppointmentDataSource
+import com.ariellka.masterflow.data.AppointmentEntity
+import com.ariellka.masterflow.data.AppointmentPage
+import com.ariellka.masterflow.data.AppointmentRepository
+import com.ariellka.masterflow.data.AppointmentSnapshot
+import com.ariellka.masterflow.data.ClientEntity
+import com.ariellka.masterflow.data.MasterFlowDatabase
+import com.ariellka.masterflow.data.NetworkClient
+import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
+import com.ariellka.masterflow.data.ServiceEntity
+import com.ariellka.masterflow.data.ThemePreferences
+
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
