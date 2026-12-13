@@ -1,6 +1,8 @@
 package com.ariellka.masterflow
 
 import java.time.Clock
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -8,6 +10,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 data class AppointmentPage(
     val items: List<Appointment>,
@@ -22,7 +25,8 @@ class AppointmentRepository(
     private val source: AppointmentDataSource,
     private val local: AppointmentLocalDataSource,
     private val clock: Clock = Clock.systemUTC(),
-    val cacheMaxAgeMillis: Long = CACHE_MAX_AGE_MILLIS
+    val cacheMaxAgeMillis: Long = CACHE_MAX_AGE_MILLIS,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     val snapshots = local.observe()
 
@@ -33,7 +37,7 @@ class AppointmentRepository(
     }
 
     suspend fun refresh(force: Boolean = true, requestedAt: Long? = null,
-        onProgress: suspend (Int) -> Unit = {}) = syncMutex.withLock {
+        onProgress: suspend (Int) -> Unit = {}) = withContext(ioDispatcher) { syncMutex.withLock {
         val saved = snapshots.first()
         if (requestedAt != null && saved.lastSuccessfulSync != null && saved.lastSuccessfulSync >= requestedAt) {
             onProgress(100)
@@ -70,7 +74,9 @@ class AppointmentRepository(
         }
     }
 
-    suspend fun authorize() = source.authorize()
+    }
+
+    suspend fun authorize() = withContext(ioDispatcher) { source.authorize() }
 
     companion object {
         private val syncMutex = Mutex()

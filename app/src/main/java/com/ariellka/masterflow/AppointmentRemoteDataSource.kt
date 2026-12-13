@@ -7,6 +7,8 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -76,7 +78,10 @@ class AppointmentRemoteDataSource(
         throw NetworkException(NetworkError.InvalidData)
     }
 
-    private suspend fun <T> request(retryGet: Boolean = true, call: suspend () -> Response<T>): T {
+    private suspend fun <T> request(retryGet: Boolean = true, call: suspend () -> Response<T>): T =
+        withContext(Dispatchers.IO) { executeRequest(retryGet, call) }
+
+    private suspend fun <T> executeRequest(retryGet: Boolean, call: suspend () -> Response<T>): T {
         var retries = 0
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -88,7 +93,7 @@ class AppointmentRemoteDataSource(
                 throw NetworkException(NetworkError.InvalidData)
             } catch (error: IOException) {
                 currentCoroutineContext().ensureActive()
-                if (error !is InterruptedIOException && retries < MAX_RETRIES) {
+                if (retryGet && error !is InterruptedIOException && retries < maxGetRetries) {
                     delay(retryDelayMillis * (1L shl retries++))
                     continue
                 }

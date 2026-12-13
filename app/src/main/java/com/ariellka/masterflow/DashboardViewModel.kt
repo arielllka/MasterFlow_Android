@@ -1,6 +1,5 @@
 package com.ariellka.masterflow
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -156,9 +155,6 @@ class DashboardViewModel(
                     repository.refresh(force)
                 }
             } catch (error: Exception) {
-                if (error !is CancellationException || error is TimeoutCancellationException) {
-                    Log.e("MasterFlow", "Не удалось обновить расписание", error)
-                }
                 val failure = when (error) {
                     is TimeoutCancellationException -> NetworkError.Timeout
                     is CancellationException -> throw error

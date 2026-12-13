@@ -56,7 +56,7 @@ class DashboardViewModelTest {
         override suspend fun appointment(id: Int): Appointment = loader().first { it.id == id }
         override suspend fun clients() = listOf(Client(1, "Анна К.", "", ""), Client(2, "Мария С.", "", ""))
         override suspend fun authorize() {}
-    } , MemoryLocalDataSource()), timeout).also { vm ->
+    } , MemoryLocalDataSource(), ioDispatcher = dispatcher), timeout).also { vm ->
         store.put("test-${key++}", vm)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
     }
