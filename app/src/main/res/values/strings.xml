@@ -115,4 +115,11 @@
     <string name="appointment_conflict">Это время пересекается с другой записью. Выберите другое время.</string>
     <string name="appointment_save_error">Не удалось сохранить запись. Повторите попытку.</string>
     <string name="appointment_save">Сохранить запись</string>
+    <string name="server_settings">Подключение к серверу</string>
+    <string name="server_address">Адрес сервера</string>
+    <string name="server_settings_hint">Для подключения по Wi-Fi телефон и компьютер должны быть в одной сети, а сервер должен быть запущен на компьютере.</string>
+    <string name="server_invalid_address">Введите адрес HTTP или HTTPS без логина, пароля и параметров запроса.</string>
+    <string name="server_save_error">Не удалось сохранить адрес. Повторите попытку.</string>
+    <string name="server_save">Сохранить и подключиться</string>
+    <string name="server_cancel">Отмена</string>
 </resources>

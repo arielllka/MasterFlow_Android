@@ -6,6 +6,8 @@ import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
@@ -24,7 +26,7 @@ class AuthInterceptor(private val token: SessionToken) : Interceptor {
 }
 
 object NetworkClient {
-    const val BASE_URL =  "http://192.168.1.89:8080/api/"
+    const val BASE_URL = "http://192.168.1.208:8080/api/"
     val json = Json { ignoreUnknownKeys = true }
 
     fun create(
@@ -37,12 +39,26 @@ object NetworkClient {
             .retryOnConnectionFailure(false)
             .build(),
         maxGetRetries: Int = 2,
-        canAccessNetwork: () -> Boolean = { true }
+        canAccessNetwork: () -> Boolean = { true },
+        serverAddress: (() -> HttpUrl)? = null,
+        prepareRequest: suspend () -> Unit = {}
     ): AppointmentRemoteDataSource {
+        val configuredClient = client.newBuilder()
+        if (serverAddress != null) {
+            val basePath = baseUrl.toHttpUrl().encodedPath
+            configuredClient.addInterceptor { chain ->
+                val request = chain.request()
+                val server = serverAddress()
+                val url = request.url.newBuilder().scheme(server.scheme).host(server.host).port(server.port)
+                    .encodedPath(server.encodedPath + request.url.encodedPath.removePrefix(basePath)).build()
+                chain.proceed(request.newBuilder().url(url).build())
+            }
+        }
         val api = Retrofit.Builder().baseUrl(baseUrl)
-            .client(client.newBuilder().addInterceptor(AuthInterceptor(token)).build())
+            .client(configuredClient.addInterceptor(AuthInterceptor(token)).build())
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build().create(AppointmentApi::class.java)
-        return AppointmentRemoteDataSource(api, token, maxGetRetries = maxGetRetries, canAccessNetwork = canAccessNetwork)
+        return AppointmentRemoteDataSource(api, token, maxGetRetries = maxGetRetries,
+            canAccessNetwork = canAccessNetwork, prepareRequest = prepareRequest)
     }
 }

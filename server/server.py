@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 
 parser = argparse.ArgumentParser(description="Учебный API Master Flow, без сторонних библиотек")
-parser.add_argument("--host", default="127.0.0.1")
+parser.add_argument("--host", default="0.0.0.0")
 parser.add_argument("--port", type=int, default=8080)
 parser.add_argument("--delay", type=float, default=0.5, help="Задержка ответа в секундах")
 parser.add_argument("--scenario", default="ok",

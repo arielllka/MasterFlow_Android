@@ -52,8 +52,9 @@ object DataModule {
     }
 
     @Provides @Singleton
-    fun remote(token: SessionToken, canAccessNetwork: () -> Boolean): AppointmentRemoteDataSource =
-        NetworkClient.create(token = token, canAccessNetwork = canAccessNetwork)
+    fun remote(token: SessionToken, canAccessNetwork: () -> Boolean, settings: ServerSettings): AppointmentRemoteDataSource =
+        NetworkClient.create(token = token, canAccessNetwork = canAccessNetwork,
+            serverAddress = settings::current, prepareRequest = settings::prepare)
 
     @Provides
     fun readSource(remote: AppointmentRemoteDataSource): AppointmentDataSource = remote
@@ -66,8 +67,10 @@ object DataModule {
         AppointmentRepository(remote, local, syncMutex = mutex)
 
     @Provides @Singleton @SyncRepository
-    fun syncRepository(token: SessionToken, local: AppointmentLocalDataSource, mutex: Mutex, canAccessNetwork: () -> Boolean) =
-        AppointmentRepository(NetworkClient.create(token = token, maxGetRetries = 0, canAccessNetwork = canAccessNetwork),
+    fun syncRepository(token: SessionToken, local: AppointmentLocalDataSource, mutex: Mutex,
+        canAccessNetwork: () -> Boolean, settings: ServerSettings) =
+        AppointmentRepository(NetworkClient.create(token = token, maxGetRetries = 0, canAccessNetwork = canAccessNetwork,
+            serverAddress = settings::current, prepareRequest = settings::prepare),
             local, syncMutex = mutex)
 
     @Provides @Singleton

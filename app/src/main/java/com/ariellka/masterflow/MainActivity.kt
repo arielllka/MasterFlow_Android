@@ -1,6 +1,8 @@
 package com.ariellka.masterflow
 
 import com.ariellka.masterflow.data.ThemePreferences
+import com.ariellka.masterflow.data.ServerSettings
+import com.ariellka.masterflow.data.NetworkClient
 
 import android.content.Intent
 import android.Manifest
@@ -34,6 +36,7 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var preferences: ThemePreferences
+    @Inject lateinit var serverSettings: ServerSettings
     private val dashboard: DashboardViewModel by viewModels()
     private var pendingNetworkAction: (() -> Unit)? = null
     private var networkPermissionRequested = false
@@ -77,9 +80,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by preferences.theme.collectAsStateWithLifecycle(initialValue = "system")
+            val serverAddress by serverSettings.address.collectAsStateWithLifecycle(initialValue = NetworkClient.BASE_URL)
             DashboardRoute(
                 viewModel = dashboard,
                 onRequestNetworkAccess = ::requestNetworkAccess,
+                serverAddress = serverAddress,
+                onServerAddressChanged = { address ->
+                    serverSettings.update(address)
+                    requestNetworkAccess { dashboard.refresh() }
+                },
                 initialLink = incomingLink,
                 linkVersion = incomingLinkVersion,
                 onExit = { finish() },

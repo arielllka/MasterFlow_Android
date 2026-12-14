@@ -31,11 +31,14 @@ fun MasterFlowApp(
     onThemeChanged: (String) -> Unit = {},
     onDarkThemeChanged: (Boolean) -> Unit = {},
     onExit: () -> Unit = {},
-    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() }
+    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() },
+    serverAddress: String = com.ariellka.masterflow.data.NetworkClient.BASE_URL,
+    onServerAddressChanged: suspend (String) -> Unit = {}
 ) {
     val backStack = rememberNavBackStack(*initialBackStack(initialLink).toTypedArray())
     val destination = backStack.lastOrNull() as? AppDestination ?: AppDestination.Home
     var showMore by rememberSaveable { mutableStateOf(false) }
+    var showServerSettings by rememberSaveable { mutableStateOf(false) }
     var themeMode by rememberSaveable(initialThemeMode) { mutableStateOf(initialThemeMode) }
     val darkTheme = if (themeMode == "system") isSystemInDarkTheme() else themeMode == "dark"
     val homeListState = rememberLazyListState()
@@ -153,6 +156,9 @@ fun MasterFlowApp(
                 Column(Modifier.fillMaxWidth().padding(FlowSpace.page),
                     verticalArrangement = Arrangement.spacedBy(FlowSpace.small)) {
                     Text(stringResource(R.string.more), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = { showMore = false; showServerSettings = true }) {
+                        Text(stringResource(R.string.server_settings))
+                    }
                     TextButton(onClick = {
                         showMore = false
                         onAction(DashboardAction.OpenScreen(AppDestination.BackgroundSync))
@@ -173,5 +179,6 @@ fun MasterFlowApp(
                 }
             }
         }
+        if (showServerSettings) ServerSettingsDialog(serverAddress, onServerAddressChanged, { showServerSettings = false })
     }
 }

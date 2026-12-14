@@ -20,7 +20,9 @@ fun DashboardRoute(
     onThemeChanged: (String) -> Unit,
     onDarkThemeChanged: (Boolean) -> Unit,
     onExit: () -> Unit,
-    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() }
+    onRequestNetworkAccess: (() -> Unit) -> Unit = { it() },
+    serverAddress: String = com.ariellka.masterflow.data.NetworkClient.BASE_URL,
+    onServerAddressChanged: suspend (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -48,6 +50,8 @@ fun DashboardRoute(
             } else viewModel.onAction(action)
         },
         onRequestNetworkAccess = onRequestNetworkAccess,
+        serverAddress = serverAddress,
+        onServerAddressChanged = onServerAddressChanged,
         initialThemeMode = initialThemeMode,
         onThemeChanged = onThemeChanged,
         onDarkThemeChanged = onDarkThemeChanged,
