@@ -5,8 +5,18 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Body
+import retrofit2.http.Header
 
 interface AppointmentApi {
+    @POST("clients")
+    suspend fun createClient(@Body client: CreateClientDto,
+        @Header("Idempotency-Key") requestId: String): Response<ClientDto>
+
+    @POST("appointments")
+    suspend fun createAppointment(@Body appointment: CreateAppointmentDto,
+        @Header("Idempotency-Key") requestId: String): Response<AppointmentDto>
+
     @POST("session")
     suspend fun authorize(): Response<SessionDto>
 

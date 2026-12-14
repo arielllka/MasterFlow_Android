@@ -41,6 +41,13 @@ data class SessionDto(val token: String)
 @Serializable
 data class ApiErrorDto(val code: String? = null)
 
+@Serializable
+data class CreateClientDto(val name: String, val phone: String, val email: String, val notes: String)
+
+@Serializable
+data class CreateAppointmentDto(val clientId: Int, val serviceName: String, val startTime: String,
+    val durationMinutes: Int, val price: Int)
+
 fun AppointmentDto.toDomain(): Appointment {
     require(id > 0 && clientName.isNotBlank() && serviceName.isNotBlank())
     require(durationMinutes > 0 && price >= 0)

@@ -10,8 +10,10 @@ import com.ariellka.masterflow.feature.clients.domain.ObserveClientsUseCase
 import com.ariellka.masterflow.feature.clients.domain.RefreshClientsUseCase
 import com.ariellka.masterflow.feature.clients.domain.ExportClientsUseCase
 import com.ariellka.masterflow.feature.clients.domain.ClientExport
+import com.ariellka.masterflow.feature.clients.domain.CreateClientUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +33,10 @@ data class ClientsUiState(
     val retryAt: Long? = null,
     val exporting: Boolean = false,
     val exportFailed: Boolean = false,
-    val pendingExport: ClientExport? = null
+    val pendingExport: ClientExport? = null,
+    val creating: Boolean = false,
+    val createFailed: Boolean = false,
+    val createdClientId: Int? = null
 ) {
     val failed: Boolean get() = error != null
 }
@@ -41,19 +46,49 @@ class ClientsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val refreshClients: RefreshClientsUseCase,
     private val exportClients: ExportClientsUseCase,
+    private val createClient: CreateClientUseCase,
     observeClients: ObserveClientsUseCase
 ) : ViewModel() {
     private data class RefreshState(val refreshing: Boolean = false, val error: NetworkError? = null, val retryAt: Long? = null,
-        val exporting: Boolean = false, val exportFailed: Boolean = false, val pendingExport: ClientExport? = null)
+        val exporting: Boolean = false, val exportFailed: Boolean = false, val pendingExport: ClientExport? = null,
+        val creating: Boolean = false, val createFailed: Boolean = false, val createdClientId: Int? = null)
     private val query = savedStateHandle.getStateFlow("clients_query", "")
     private val refreshState = MutableStateFlow(RefreshState())
     private var refreshJob: Job? = null
     val uiState = combine(observeClients(query), query, refreshState) { directory, text, refresh ->
         ClientsUiState(directory.clients, directory.appointmentCounts, text, directory.lastSuccessfulSync,
-            refresh.refreshing, refresh.error, refresh.retryAt, refresh.exporting, refresh.exportFailed, refresh.pendingExport)
+            refresh.refreshing, refresh.error, refresh.retryAt, refresh.exporting, refresh.exportFailed, refresh.pendingExport,
+            refresh.creating, refresh.createFailed, refresh.createdClientId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClientsUiState(searchQuery = query.value))
 
     fun updateQuery(text: String) { savedStateHandle["clients_query"] = text }
+
+    fun addClient(name: String, phone: String, email: String, notes: String) {
+        if (refreshState.value.creating) return
+        refreshState.update { it.copy(creating = true, createFailed = false) }
+        viewModelScope.launch {
+            try {
+                val payload = listOf(name, phone, email, notes).joinToString("|") { "${it.length}:$it" }
+                if (savedStateHandle.get<String>("client_payload") != payload) {
+                    savedStateHandle["client_payload"] = payload
+                    savedStateHandle["client_request"] = UUID.randomUUID().toString()
+                }
+                val id = createClient(name, phone, email, notes, checkNotNull(savedStateHandle["client_request"]))
+                savedStateHandle.remove<String>("client_payload")
+                savedStateHandle.remove<String>("client_request")
+                updateQuery("")
+                refreshState.update { it.copy(creating = false, createdClientId = id, error = null, retryAt = null) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                refreshState.update { it.copy(creating = false, createFailed = true) }
+            }
+        }
+    }
+
+    fun clientCreationHandled() {
+        refreshState.update { it.copy(createdClientId = null, createFailed = false) }
+    }
 
     fun refresh(force: Boolean = true) {
         if (refreshJob?.isActive == true) return

@@ -35,9 +35,13 @@ fun CacheStatus(uiState: DashboardUiState, onAction: (DashboardAction) -> Unit, 
                     else if (uiState.isStale) R.string.cache_stale else R.string.cache_saved),
                     style = MaterialTheme.typography.bodySmall)
             }
-            val updated = Instant.ofEpochMilli(uiState.lastSuccessfulSync).atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("dd.MM HH:mm:ss"))
-            Text(stringResource(R.string.cache_updated_at, updated), style = MaterialTheme.typography.labelSmall)
+            if (uiState.lastSuccessfulSync == 0L) {
+                Text(stringResource(R.string.cache_local_only), style = MaterialTheme.typography.labelSmall)
+            } else {
+                val updated = Instant.ofEpochMilli(uiState.lastSuccessfulSync).atZone(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("dd.MM HH:mm:ss"))
+                Text(stringResource(R.string.cache_updated_at, updated), style = MaterialTheme.typography.labelSmall)
+            }
             if (uiState.error != null) {
                 Text(stringResource(if (uiState.error == NetworkError.Connection || uiState.error == NetworkError.Timeout)
                     R.string.cache_offline_message else R.string.cache_refresh_failed), style = MaterialTheme.typography.bodySmall)

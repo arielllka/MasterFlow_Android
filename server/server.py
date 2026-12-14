@@ -1,6 +1,10 @@
 import argparse
+import copy
 import json
+import os
+import re
 import secrets
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,11 +20,37 @@ parser.add_argument("--scenario", default="ok",
                     choices=["ok", "empty", "401", "404", "409", "429", "500", "timeout", "invalid-json"],
                     help="Ошибка один раз, затем обычные ответы; empty оставляет список пустым")
 parser.add_argument("--fail-page", type=int, default=1, help="На какой странице показать ошибку")
+parser.add_argument("--storage", type=Path, default=Path(__file__).with_name("runtime-data.json"))
 args = parser.parse_args()
-data = json.loads(Path(__file__).with_name("data.json").read_text(encoding="utf-8"))
+data = json.loads((args.storage if args.storage.exists() else Path(__file__).with_name("data.json")).read_text(encoding="utf-8"))
 sessions = set()
 lock = threading.Lock()
 failure_sent = False
+
+
+def persist(updated):
+    global data
+    args.storage.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.storage.parent,
+                                         prefix=".runtime-data-", delete=False) as output:
+            temporary = output.name
+            json.dump(updated, output, ensure_ascii=False, indent=2)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, args.storage)
+        data = updated
+    finally:
+        if temporary and os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def text_field(body, key, maximum, required=False):
+    value = body.get(key, "")
+    if not isinstance(value, str) or len(value) > maximum or (required and not value.strip()):
+        raise ValueError()
+    return value.strip()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -45,12 +75,83 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
-        if self.path != "/api/session":
-            return self.send_json(404, {"code": "not_found"})
-        token = secrets.token_urlsafe(32)
+        path = urlparse(self.path).path
+        if path == "/api/session":
+            token = secrets.token_urlsafe(32)
+            with lock:
+                sessions.add(token)
+            return self.send_json(200, {"token": token})
+        authorization = self.headers.get("Authorization", "")
         with lock:
-            sessions.add(token)
-        self.send_json(200, {"token": token})
+            authorized = authorization.startswith("Bearer ") and authorization[7:] in sessions
+        if not authorized:
+            return self.send_json(401, {"code": "session_expired"})
+        if path not in ("/api/clients", "/api/appointments"):
+            return self.send_json(404, {"code": "not_found"})
+        request_id = self.headers.get("Idempotency-Key", "")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 16384 or not re.fullmatch(r"[a-zA-Z0-9-]{16,128}", request_id):
+                raise ValueError()
+            body = json.loads(self.rfile.read(length))
+            if not isinstance(body, dict):
+                raise ValueError()
+            time.sleep(max(0, args.delay))
+            with lock:
+                previous = data.get("requests", {}).get(request_id)
+                if previous:
+                    if previous["path"] != path or previous["body"] != body:
+                        return self.send_json(409, {"code": "request_changed"})
+                    return self.send_json(200, previous["response"])
+                updated = copy.deepcopy(data)
+                if path == "/api/clients":
+                    name = text_field(body, "name", 100, required=True)
+                    phone = text_field(body, "phone", 30)
+                    email = text_field(body, "email", 254)
+                    notes = text_field(body, "notes", 2000)
+                    if phone and not 7 <= sum(character.isdigit() for character in phone) <= 15:
+                        raise ValueError()
+                    if email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+                        raise ValueError()
+                    response = {"id": max((item["id"] for item in updated["clients"]), default=0) + 1,
+                                "name": name, "phone": phone, "email": email, "notes": notes}
+                    updated["clients"].append(response)
+                else:
+                    client_id, duration, price = body.get("clientId"), body.get("durationMinutes"), body.get("price")
+                    if any(type(value) is not int for value in (client_id, duration, price)):
+                        raise ValueError()
+                    start_time = text_field(body, "startTime", 5, required=True)
+                    service_name = text_field(body, "serviceName", 100, required=True)
+                    if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", start_time) or not 1 <= duration <= 1440 or price < 0:
+                        raise ValueError()
+                    hour, minute = map(int, start_time.split(":"))
+                    start = hour * 60 + minute
+                    if start + duration > 1440:
+                        raise ValueError()
+                    client = next((item for item in updated["clients"] if item["id"] == client_id), None)
+                    if client is None:
+                        return self.send_json(404, {"code": "client_not_found"})
+                    for item in updated["appointments"]:
+                        other_hour, other_minute = map(int, item["startTime"].split(":"))
+                        other_start = other_hour * 60 + other_minute
+                        if start < other_start + item["durationMinutes"] and other_start < start + duration:
+                            return self.send_json(409, {"code": "schedule_conflict"})
+                    service = next((item for item in updated["services"] if item["name"].casefold() == service_name.casefold()), None)
+                    if service is None:
+                        service = {"id": max((item["id"] for item in updated["services"]), default=0) + 1, "name": service_name}
+                        updated["services"].append(service)
+                    response = {"id": max((item["id"] for item in updated["appointments"]), default=0) + 1,
+                                "clientId": client_id, "clientName": client["name"],
+                                "serviceId": service["id"], "serviceName": service["name"],
+                                "startTime": start_time, "durationMinutes": duration, "price": price}
+                    updated["appointments"].append(response)
+                updated.setdefault("requests", {})[request_id] = {"path": path, "body": body, "response": response}
+                persist(updated)
+            self.send_json(201, response)
+        except (ValueError, UnicodeDecodeError):
+            self.send_json(400, {"code": "invalid_request"})
+        except OSError:
+            self.send_json(500, {"code": "storage_error"})
 
     def do_GET(self):
         global failure_sent
@@ -59,15 +160,17 @@ class Handler(BaseHTTPRequestHandler):
             authorized = authorization.startswith("Bearer ") and authorization[7:] in sessions
         if not authorized:
             return self.send_json(401, {"code": "session_expired"})
+        with lock:
+            snapshot = copy.deepcopy(data)
         url = urlparse(self.path)
         time.sleep(max(0, args.delay))
-        records = sorted(data["appointments"], key=lambda item: (item["startTime"], item["id"]))
+        records = sorted(snapshot["appointments"], key=lambda item: (item["startTime"], item["id"]))
         if args.scenario == "empty":
             records = []
         if url.path == "/api/services":
-            return self.send_json(200, data["services"])
+            return self.send_json(200, snapshot["services"])
         if url.path == "/api/clients":
-            return self.send_json(200, data["clients"])
+            return self.send_json(200, snapshot["clients"])
         if url.path.startswith("/api/appointments/"):
             try:
                 record_id = int(url.path.rsplit("/", 1)[1])
@@ -100,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(int(args.scenario), {"code": "schedule_changed"},
                                       {"Retry-After": "3"} if args.scenario == "429" else None)
         name = query.get("q", [""])[0].strip().casefold()
-        service = next((item["name"] for item in data["services"] if item["id"] == service_id), None)
+        service = next((item["name"] for item in snapshot["services"] if item["id"] == service_id), None)
         matching = [item for item in records if name in item["clientName"].casefold()
                     and (service_id == 0 or item["serviceName"] == service)]
         end = offset + limit

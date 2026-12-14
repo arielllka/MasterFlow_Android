@@ -18,7 +18,8 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ClientsScreen(state: ClientsUiState, onBack: () -> Unit,
-    onQueryChanged: (String) -> Unit = {}, onRefresh: () -> Unit = {}, onShare: () -> Unit = {}) {
+    onQueryChanged: (String) -> Unit = {}, onRefresh: () -> Unit = {}, onShare: () -> Unit = {},
+    onAddClient: () -> Unit = {}) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.retryAt) {
         now = System.currentTimeMillis()
@@ -34,6 +35,9 @@ fun ClientsScreen(state: ClientsUiState, onBack: () -> Unit,
             IconButton(onClick = onRefresh, enabled = !state.refreshing && retryAllowed) {
                 Icon(painterResource(R.drawable.clients_ic_refresh), stringResource(R.string.clients_refresh))
             }
+        }
+        Button(onClick = onAddClient, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.clients_add))
         }
         OutlinedTextField(value = state.searchQuery, onValueChange = onQueryChanged,
             label = { Text(stringResource(R.string.clients_search)) }, singleLine = true,

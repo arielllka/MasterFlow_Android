@@ -52,8 +52,11 @@ object DataModule {
     }
 
     @Provides @Singleton
-    fun remote(token: SessionToken, canAccessNetwork: () -> Boolean): AppointmentDataSource =
+    fun remote(token: SessionToken, canAccessNetwork: () -> Boolean): AppointmentRemoteDataSource =
         NetworkClient.create(token = token, canAccessNetwork = canAccessNetwork)
+
+    @Provides
+    fun readSource(remote: AppointmentRemoteDataSource): AppointmentDataSource = remote
 
     @Provides @Singleton
     fun local(dao: AppointmentDao): AppointmentLocalDataSource = RoomAppointmentLocalDataSource(dao)

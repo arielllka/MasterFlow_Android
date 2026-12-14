@@ -7,6 +7,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.ariellka.masterflow.ui.theme.MasterFlowTheme
+import com.ariellka.masterflow.data.AppointmentSnapshot
+import com.ariellka.masterflow.feature.clients.ui.NewClientDialog
+
+@Preview(name = "Новая запись", group = "План", widthDp = 412, heightDp = 917)
+@Composable
+private fun NewAppointmentPreview() {
+    MasterFlowTheme { Surface {
+        NewAppointmentScreen(AppointmentEditorState(snapshot = AppointmentSnapshot(
+            clients = previewDashboardState.clients, services = previewDashboardState.services)), {}, { _, _, _, _, _ -> },
+            { _, _, _, _ -> }, {})
+    } }
+}
+
+@Preview(name = "Новый клиент", group = "План", widthDp = 412, heightDp = 917)
+@Composable
+private fun NewClientPreview() {
+    MasterFlowTheme { NewClientDialog(false, false, {}, { _, _, _, _ -> }) }
+}
 
 @Preview(name = "Фоновая синхронизация", group = "Состояния", widthDp = 412, heightDp = 917)
 @Composable

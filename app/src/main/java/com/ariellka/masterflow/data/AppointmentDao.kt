@@ -20,6 +20,23 @@ abstract class AppointmentDao {
     @Query("DELETE FROM services") abstract suspend fun clearServices()
     @Query("DELETE FROM clients") abstract suspend fun clearClients()
 
+    @Query("INSERT OR IGNORE INTO sync_metadata (id, lastSuccessfulSync) VALUES (1, 0)")
+    abstract suspend fun ensureSchedule()
+
+    @Transaction
+    open suspend fun cacheCreatedClient(client: ClientEntity) {
+        saveClients(listOf(client))
+        ensureSchedule()
+    }
+
+    @Transaction
+    open suspend fun cacheCreatedAppointment(appointment: AppointmentEntity, service: ServiceEntity, client: ClientEntity) {
+        saveClients(listOf(client))
+        saveServices(listOf(service))
+        saveAppointments(listOf(appointment))
+        ensureSchedule()
+    }
+
     @Transaction
     open suspend fun replaceSchedule(
         appointments: List<AppointmentEntity>,

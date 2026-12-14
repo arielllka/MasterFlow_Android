@@ -59,6 +59,9 @@ fun ScheduleScreen(
                 }
             }
             Text(stringResource(R.string.today_schedule), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { onAction(DashboardAction.OpenScreen(AppDestination.NewAppointment)) }) {
+                Text(stringResource(R.string.new_appointment))
+            }
             Text(date, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
 

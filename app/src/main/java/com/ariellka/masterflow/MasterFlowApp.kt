@@ -70,8 +70,7 @@ fun MasterFlowApp(
             contentWindowInsets = WindowInsets.safeDrawing,
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                if ((destination == AppDestination.Home && (uiState.lastSuccessfulSync != null ||
-                            uiState.status in listOf(DashboardStatus.CONTENT, DashboardStatus.EMPTY_SEARCH))) ||
+                if (destination == AppDestination.Home ||
                     destination == AppDestination.Schedule || destination == AppDestination.Clients || destination == AppDestination.Services) {
                     FlowBottomBar(
                         selectedDestination = destination,
@@ -136,9 +135,12 @@ fun MasterFlowApp(
                         ServicesScreen(uiState, onAction, goBack)
                     }
                     entry<AppDestination.NewAppointment> {
-                        Box(Modifier.fillMaxSize().testTag("placeholder-new-appointment")) {
-                            FlowStateScreen(AppLinks.EMPTY, goBack, {}, showPrimaryAction = false)
-                        }
+                        NewAppointmentRoute(onBack = goBack, onRequestNetworkAccess = onRequestNetworkAccess, onSaved = {
+                            onAction(DashboardAction.ClearFilters)
+                            onAction(DashboardAction.Refresh)
+                            backStack.popDestination()
+                            backStack.navigateTo(AppDestination.Schedule)
+                        })
                     }
                     entry<AppDestination.InvalidLink> {
                         FlowStateScreen(AppLinks.INVALID, goBack, goHome)

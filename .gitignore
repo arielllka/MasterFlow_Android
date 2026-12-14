@@ -53,3 +53,5 @@ screenshots/
 # Keep resources and assets that are packaged with the Android app
 !**/src/**/res/**
 !**/src/**/assets/**
+/server/runtime-data.json
+/server/.runtime-data-*

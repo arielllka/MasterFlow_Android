@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":feature:clients"))
     implementation(libs.hilt.android)
+    implementation(libs.hilt.viewmodel.compose)
     implementation(libs.hilt.work)
     implementation(libs.lifecycle.navigation3)
     ksp(libs.hilt.compiler)

@@ -99,4 +99,20 @@
     <string name="sync_action_error">Не удалось выполнить действие. Попробуйте ещё раз.</string>
     <string name="sync_notifications_disabled">Уведомления выключены. Результат можно посмотреть на этом экране.</string>
     <string name="sync_allow_notifications">Разрешить уведомления</string>
+    <string name="cache_local_only">Полное обновление с сервера ещё не выполнялось.</string>
+    <string name="appointment_connection_error">Не удалось подтвердить сохранение. Проверьте соединение и повторите попытку.</string>
+    <string name="appointment_today">Новая запись на сегодня</string>
+    <string name="appointment_client">Клиент</string>
+    <string name="appointment_choose_client">Выбрать клиента</string>
+    <string name="appointment_add_client">Добавить клиента</string>
+    <string name="appointment_service_label">Услуга</string>
+    <string name="appointment_choose_service">Выбрать из списка услуг</string>
+    <string name="appointment_time_label">Время, ЧЧ:ММ</string>
+    <string name="appointment_duration_label">Длительность, минуты</string>
+    <string name="appointment_price_label">Стоимость, %1$s</string>
+    <string name="appointment_check_fields">Выберите клиента и заполните услугу, время, длительность и стоимость.</string>
+    <string name="appointment_invalid">Проверьте поля. Запись должна закончиться до конца дня.</string>
+    <string name="appointment_conflict">Это время пересекается с другой записью. Выберите другое время.</string>
+    <string name="appointment_save_error">Не удалось сохранить запись. Повторите попытку.</string>
+    <string name="appointment_save">Сохранить запись</string>
 </resources>

@@ -100,4 +100,20 @@
     <string name="sync_action_error">Unable to perform this action. Please try again.</string>
     <string name="sync_notifications_disabled">Notifications are disabled. You can view the result here.</string>
     <string name="sync_allow_notifications">Allow Notifications</string>
+    <string name="cache_local_only">A full server refresh has not been completed yet.</string>
+    <string name="appointment_connection_error">Unable to confirm saving. Check your connection and try again.</string>
+    <string name="appointment_today">New appointment for today</string>
+    <string name="appointment_client">Client</string>
+    <string name="appointment_choose_client">Choose client</string>
+    <string name="appointment_add_client">Add client</string>
+    <string name="appointment_service_label">Service</string>
+    <string name="appointment_choose_service">Choose an existing service</string>
+    <string name="appointment_time_label">Time, HH:MM</string>
+    <string name="appointment_duration_label">Duration, minutes</string>
+    <string name="appointment_price_label">Price, %1$s</string>
+    <string name="appointment_check_fields">Choose a client and enter the service, time, duration and price.</string>
+    <string name="appointment_invalid">Check the fields. The appointment must end by the end of the day.</string>
+    <string name="appointment_conflict">This time overlaps another appointment. Choose a different time.</string>
+    <string name="appointment_save_error">Unable to save the appointment. Please try again.</string>
+    <string name="appointment_save">Save appointment</string>
 </resources>

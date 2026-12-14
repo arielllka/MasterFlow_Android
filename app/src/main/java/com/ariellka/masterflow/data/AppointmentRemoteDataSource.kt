@@ -77,6 +77,25 @@ class AppointmentRemoteDataSource(
         return mapData { request { api.appointment(id) }.toDomain() }
     }
 
+    suspend fun createClient(client: CreateClientDto, requestId: String): Client = write {
+        api.createClient(client, requestId)
+    }.toDomain()
+
+    suspend fun createAppointment(appointment: CreateAppointmentDto, requestId: String): Appointment = write {
+        api.createAppointment(appointment, requestId)
+    }.toDomain()
+
+    private suspend fun <T> write(call: suspend () -> Response<T>): T {
+        ensureSession()
+        return try {
+            request(retryGet = false, call = call)
+        } catch (error: NetworkException) {
+            if (error.error != NetworkError.Unauthorized) throw error
+            authorize()
+            request(retryGet = false, call = call)
+        }
+    }
+
     private suspend fun <T> mapData(block: suspend () -> T): T = try {
         block()
     } catch (error: IllegalArgumentException) {

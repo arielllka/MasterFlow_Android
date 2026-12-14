@@ -24,4 +24,13 @@
     <string name="clients_email">Почта: %1$s</string>
     <string name="clients_notes">Заметка: %1$s</string>
     <string name="clients_appointments">Записей в расписании: %1$d</string>
+    <string name="clients_add">Добавить клиента</string>
+    <string name="clients_name_label">Имя *</string>
+    <string name="clients_phone_label">Телефон</string>
+    <string name="clients_email_label">Электронная почта</string>
+    <string name="clients_notes_label">Заметка</string>
+    <string name="clients_check_fields">Укажите имя. Проверьте телефон и электронную почту, если они заполнены.</string>
+    <string name="clients_save_error">Не удалось подтвердить сохранение клиента. Проверьте соединение и повторите попытку.</string>
+    <string name="clients_save">Сохранить</string>
+    <string name="clients_cancel">Отмена</string>
 </resources>
