@@ -13,7 +13,6 @@ object AppLinks {
     const val SYNC_LINK = "masterflow://sync"
     fun appointmentLink(id: Int) = "masterflow://appointment/$id"
 
-    // Used for both a cold start and onNewIntent.
     fun resolve(link: String?): AppDestination {
         if (link == null) return AppDestination.Home
         if (link == "masterflow:" || link == "masterflow://") return AppDestination.Home

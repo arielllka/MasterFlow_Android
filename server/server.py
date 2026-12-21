@@ -25,7 +25,7 @@ failure_sent = False
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *values):
-        pass  # Заголовки, токены и ответы не записываются в логи.
+        pass
 
     def send_json(self, status, value, headers=None):
         self.send_bytes(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), headers)

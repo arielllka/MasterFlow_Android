@@ -18,10 +18,6 @@ import javax.inject.Inject
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -36,9 +32,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         incomingLink = intent.dataString
 
-        // CoroutineScope(Dispatchers.IO).launch {
-            // suspend
-        // }
 
         setContent {
             val themeMode by preferences.theme.collectAsStateWithLifecycle(initialValue = "system")
