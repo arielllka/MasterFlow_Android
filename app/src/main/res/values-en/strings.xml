@@ -123,4 +123,14 @@
     <string name="server_save_error">Unable to save the address. Please try again.</string>
     <string name="server_save">Save and connect</string>
     <string name="server_cancel">Cancel</string>
+    <string name="schedule_export">Download and share schedule CSV</string>
+    <string name="schedule_export_title">Share schedule</string>
+    <string name="schedule_export_downloading">Downloading from server…</string>
+    <string name="schedule_export_cancel">Cancel download</string>
+    <string name="schedule_export_network_error">Unable to download the file from the server. Check your connection and try again.</string>
+    <string name="schedule_export_permission">Allow local network access to download the file.</string>
+    <string name="schedule_export_file_error">Unable to save or open the file. Please try again.</string>
+    <string name="schedule_export_invalid">The server returned an invalid file.</string>
+    <string name="schedule_export_not_found">The schedule file is unavailable on the server.</string>
+    <string name="schedule_export_rate_limited">The server requests a delay before retrying.</string>
 </resources>

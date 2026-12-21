@@ -1,5 +1,8 @@
 import argparse
 import copy
+import csv
+import io
+from datetime import date
 import json
 import os
 import re
@@ -60,9 +63,9 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, value, headers=None):
         self.send_bytes(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), headers)
 
-    def send_bytes(self, status, body, headers=None):
+    def send_bytes(self, status, body, headers=None, content_type="application/json; charset=utf-8"):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -171,6 +174,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, snapshot["services"])
         if url.path == "/api/clients":
             return self.send_json(200, snapshot["clients"])
+        if url.path == "/api/appointments/export":
+            output = io.StringIO(newline="")
+            writer = csv.writer(output)
+            writer.writerow(["Время", "Клиент", "Услуга", "Длительность, мин", "Стоимость"])
+            for record in records:
+                row = [record["startTime"], record["clientName"], record["serviceName"], record["durationMinutes"], record["price"]]
+                writer.writerow(["'" + value if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")) else value for value in row])
+            return self.send_bytes(200, output.getvalue().encode("utf-8-sig"),
+                                   {"Content-Disposition": f'attachment; filename="schedule-{date.today().isoformat()}.csv"',
+                                    "Cache-Control": "no-store"}, content_type="text/csv; charset=utf-8")
         if url.path.startswith("/api/appointments/"):
             try:
                 record_id = int(url.path.rsplit("/", 1)[1])

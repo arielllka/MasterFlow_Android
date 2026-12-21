@@ -1,5 +1,8 @@
 package com.ariellka.masterflow.data.remote
 
+import okhttp3.ResponseBody
+import retrofit2.http.Streaming
+import retrofit2.http.Headers
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -9,6 +12,10 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 
 interface AppointmentApi {
+    @Streaming
+    @Headers("Cache-Control: no-cache")
+    @GET("appointments/export")
+    suspend fun scheduleReport(): Response<ResponseBody>
     @POST("clients")
     suspend fun createClient(@Body client: CreateClientDto,
         @Header("Idempotency-Key") requestId: String): Response<ClientDto>

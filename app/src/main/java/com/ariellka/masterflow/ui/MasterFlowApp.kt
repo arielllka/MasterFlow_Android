@@ -143,8 +143,8 @@ fun MasterFlowApp(
                         }
                     }
                     entry<AppDestination.Schedule> {
-                        ScheduleScreen(uiState, onAction, goBack,
-                            Modifier.fillMaxSize().testTag("schedule-screen"), scheduleListState)
+                        ScheduleRoute(uiState, onAction, goBack,
+                            Modifier.fillMaxSize().testTag("schedule-screen"), scheduleListState, onRequestNetworkAccess)
                     }
                     entry<AppDestination.BackgroundSync> {
                         BackgroundSyncScreen(uiState, onAction, goBack)

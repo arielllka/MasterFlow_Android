@@ -10,6 +10,8 @@ import com.ariellka.masterflow.ui.components.OfflineScreen
 import com.ariellka.masterflow.ui.DashboardAction
 import com.ariellka.masterflow.ui.DashboardStatus
 import com.ariellka.masterflow.ui.DashboardUiState
+import com.ariellka.masterflow.ui.ScheduleExportState
+import com.ariellka.masterflow.ui.components.ScheduleExportAction
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,7 +48,10 @@ fun ScheduleScreen(
     onAction: (DashboardAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState()
+    listState: LazyListState = rememberLazyListState(),
+    exportState: ScheduleExportState = ScheduleExportState(),
+    onExport: () -> Unit = {},
+    onCancelExport: () -> Unit = {}
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val locale = LocalConfiguration.current.locales[0]
@@ -99,6 +104,7 @@ fun ScheduleScreen(
                 keyboard?.hide()
                 onAction(DashboardAction.ServiceChanged(it))
             }
+            ScheduleExportAction(exportState, onExport, onCancelExport)
             CacheStatus(uiState, onAction)
 
             when (uiState.status) {

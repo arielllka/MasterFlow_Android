@@ -18,7 +18,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ClientsScreen(state: ClientsUiState, onBack: () -> Unit,
-    onQueryChanged: (String) -> Unit = {}, onRefresh: () -> Unit = {}, onShare: () -> Unit = {},
+    onQueryChanged: (String) -> Unit = {}, onRefresh: () -> Unit = {},
     onAddClient: () -> Unit = {}) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.retryAt) {
@@ -42,11 +42,6 @@ fun ClientsScreen(state: ClientsUiState, onBack: () -> Unit,
         OutlinedTextField(value = state.searchQuery, onValueChange = onQueryChanged,
             label = { Text(stringResource(R.string.clients_search)) }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("clients-search"))
-        TextButton(onClick = onShare, enabled = state.clients.isNotEmpty() && !state.exporting,
-            modifier = Modifier.align(Alignment.End).testTag("share-clients")) {
-            Text(stringResource(if (state.exporting) R.string.clients_exporting else R.string.clients_share))
-        }
-        if (state.exportFailed) Text(stringResource(R.string.clients_export_error), color = MaterialTheme.colorScheme.error)
         if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.failed) {
             val errorText = when (state.error) {

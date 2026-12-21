@@ -122,4 +122,14 @@
     <string name="server_save_error">Не удалось сохранить адрес. Повторите попытку.</string>
     <string name="server_save">Сохранить и подключиться</string>
     <string name="server_cancel">Отмена</string>
+    <string name="schedule_export">Скачать расписание и поделиться CSV</string>
+    <string name="schedule_export_title">Поделиться расписанием</string>
+    <string name="schedule_export_downloading">Скачивание с сервера…</string>
+    <string name="schedule_export_cancel">Отменить скачивание</string>
+    <string name="schedule_export_network_error">Не удалось скачать файл с сервера. Проверьте соединение и повторите попытку.</string>
+    <string name="schedule_export_permission">Разрешите доступ к локальной сети для скачивания файла.</string>
+    <string name="schedule_export_file_error">Не удалось сохранить или открыть файл. Повторите попытку.</string>
+    <string name="schedule_export_invalid">Сервер вернул некорректный файл.</string>
+    <string name="schedule_export_not_found">Файл расписания недоступен на сервере.</string>
+    <string name="schedule_export_rate_limited">Сервер просит подождать перед повторной попыткой.</string>
 </resources>

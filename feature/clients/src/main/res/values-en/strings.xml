@@ -2,12 +2,6 @@
     <string name="clients_title">Clients</string>
     <string name="clients_network_permission">Local network access is not allowed. Saved clients remain available.</string>
     <string name="clients_allow_network">Allow access</string>
-    <string name="clients_share">Share CSV</string>
-    <string name="clients_exporting">Preparing file…</string>
-    <string name="clients_export_error">Could not prepare or open the file. Try again.</string>
-    <string name="clients_column_name">Name</string>
-    <string name="clients_column_phone">Phone</string>
-    <string name="clients_column_email">Email</string>
     <string name="clients_back">Back</string>
     <string name="clients_refresh">Refresh</string>
     <string name="clients_search">Name or phone</string>

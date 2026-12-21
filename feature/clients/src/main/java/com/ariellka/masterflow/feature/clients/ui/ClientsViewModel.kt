@@ -8,8 +8,6 @@ import com.ariellka.masterflow.NetworkError
 import com.ariellka.masterflow.NetworkException
 import com.ariellka.masterflow.feature.clients.domain.ObserveClientsUseCase
 import com.ariellka.masterflow.feature.clients.domain.RefreshClientsUseCase
-import com.ariellka.masterflow.feature.clients.domain.ExportClientsUseCase
-import com.ariellka.masterflow.feature.clients.domain.ClientExport
 import com.ariellka.masterflow.feature.clients.domain.CreateClientUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,9 +29,6 @@ data class ClientsUiState(
     val refreshing: Boolean = false,
     val error: NetworkError? = null,
     val retryAt: Long? = null,
-    val exporting: Boolean = false,
-    val exportFailed: Boolean = false,
-    val pendingExport: ClientExport? = null,
     val creating: Boolean = false,
     val createFailed: Boolean = false,
     val createdClientId: Int? = null
@@ -45,19 +40,17 @@ data class ClientsUiState(
 class ClientsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val refreshClients: RefreshClientsUseCase,
-    private val exportClients: ExportClientsUseCase,
     private val createClient: CreateClientUseCase,
     observeClients: ObserveClientsUseCase
 ) : ViewModel() {
     private data class RefreshState(val refreshing: Boolean = false, val error: NetworkError? = null, val retryAt: Long? = null,
-        val exporting: Boolean = false, val exportFailed: Boolean = false, val pendingExport: ClientExport? = null,
         val creating: Boolean = false, val createFailed: Boolean = false, val createdClientId: Int? = null)
     private val query = savedStateHandle.getStateFlow("clients_query", "")
     private val refreshState = MutableStateFlow(RefreshState())
     private var refreshJob: Job? = null
     val uiState = combine(observeClients(query), query, refreshState) { directory, text, refresh ->
         ClientsUiState(directory.clients, directory.appointmentCounts, text, directory.lastSuccessfulSync,
-            refresh.refreshing, refresh.error, refresh.retryAt, refresh.exporting, refresh.exportFailed, refresh.pendingExport,
+            refresh.refreshing, refresh.error, refresh.retryAt,
             refresh.creating, refresh.createFailed, refresh.createdClientId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClientsUiState(searchQuery = query.value))
 
@@ -112,23 +105,4 @@ class ClientsViewModel @Inject constructor(
         }
     }
 
-    fun shareClients(columns: List<String>) {
-        val clients = uiState.value.clients
-        if (clients.isEmpty() || refreshState.value.exporting) return
-        refreshState.update { it.copy(exporting = true, exportFailed = false) }
-        viewModelScope.launch {
-            try {
-                val file = exportClients(clients, columns)
-                refreshState.update { it.copy(exporting = false, pendingExport = file) }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                refreshState.update { it.copy(exporting = false, exportFailed = true) }
-            }
-        }
-    }
-
-    fun exportHandled(uri: String, failed: Boolean = false) {
-        refreshState.update { if (it.pendingExport?.uri == uri) it.copy(pendingExport = null, exportFailed = failed) else it }
-    }
 }

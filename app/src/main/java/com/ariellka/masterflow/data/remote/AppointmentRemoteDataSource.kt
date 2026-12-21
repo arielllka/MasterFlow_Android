@@ -23,6 +23,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
+import okhttp3.ResponseBody
 import retrofit2.Response
 
 interface AppointmentDataSource {
@@ -87,6 +88,17 @@ class AppointmentRemoteDataSource(
     suspend fun createAppointment(appointment: CreateAppointmentDto, requestId: String): Appointment = write {
         api.createAppointment(appointment, requestId)
     }.toDomain()
+
+    suspend fun scheduleReport(): ResponseBody {
+        ensureSession()
+        return try {
+            request { api.scheduleReport() }
+        } catch (error: NetworkException) {
+            if (error.error != NetworkError.Unauthorized) throw error
+            authorize()
+            request { api.scheduleReport() }
+        }
+    }
 
     private suspend fun <T> write(call: suspend () -> Response<T>): T {
         ensureSession()

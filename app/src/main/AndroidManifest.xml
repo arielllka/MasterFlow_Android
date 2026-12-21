@@ -20,6 +20,13 @@
             tools:node="merge">
             <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
         </provider>
+        <provider
+            android:name="com.ariellka.masterflow.data.export.ScheduleFileProvider"
+            android:authorities="${applicationId}.schedule-files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/schedule_file_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"
