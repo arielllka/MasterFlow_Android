@@ -1,7 +1,10 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentLocalDataSource
-import com.ariellka.masterflow.data.AppointmentSnapshot
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+
+import com.ariellka.masterflow.data.local.AppointmentLocalDataSource
+import com.ariellka.masterflow.data.local.AppointmentSnapshot
 
 import kotlinx.coroutines.flow.MutableStateFlow
 

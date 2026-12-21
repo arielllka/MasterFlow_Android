@@ -1,6 +1,6 @@
 package com.ariellka.masterflow.di
 
-import com.ariellka.masterflow.data.clients.RoomClientRepository
+import com.ariellka.masterflow.data.repository.RoomClientRepository
 import com.ariellka.masterflow.feature.clients.domain.ClientRepository
 import dagger.Binds
 import dagger.Module

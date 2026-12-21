@@ -1,11 +1,23 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentDataSource
-import com.ariellka.masterflow.data.AppointmentPage
-import com.ariellka.masterflow.data.AppointmentRepository
-import com.ariellka.masterflow.data.BackgroundSyncDao
+import com.ariellka.masterflow.data.local.AppointmentDao
+
+import com.ariellka.masterflow.background.BackgroundSyncEntity
+import com.ariellka.masterflow.background.BackgroundSyncManager
+import com.ariellka.masterflow.background.SyncNotifications
+import com.ariellka.masterflow.background.SyncStatus
+import com.ariellka.masterflow.background.toDomain
+import com.ariellka.masterflow.data.local.toDomain
+import com.ariellka.masterflow.data.remote.toDomain
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+
+import com.ariellka.masterflow.data.remote.AppointmentDataSource
+import com.ariellka.masterflow.data.repository.AppointmentPage
+import com.ariellka.masterflow.data.repository.AppointmentRepository
+import com.ariellka.masterflow.data.local.BackgroundSyncDao
 import com.ariellka.masterflow.data.MasterFlowDatabase
-import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
+import com.ariellka.masterflow.data.local.RoomAppointmentLocalDataSource
 
 import android.app.NotificationManager
 import android.app.Application

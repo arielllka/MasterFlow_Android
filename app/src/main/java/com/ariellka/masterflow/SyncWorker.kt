@@ -1,7 +1,11 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentRepository
-import com.ariellka.masterflow.data.BackgroundSyncDao
+import com.ariellka.masterflow.background.BackgroundSyncManager
+import com.ariellka.masterflow.background.SyncNotifications
+import com.ariellka.masterflow.background.SyncStatus
+
+import com.ariellka.masterflow.data.repository.AppointmentRepository
+import com.ariellka.masterflow.data.local.BackgroundSyncDao
 
 import android.content.Context
 import androidx.work.CoroutineWorker

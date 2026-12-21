@@ -1,8 +1,12 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.ThemePreferences
-import com.ariellka.masterflow.data.ServerSettings
-import com.ariellka.masterflow.data.NetworkClient
+import com.ariellka.masterflow.navigation.AppLinks
+import com.ariellka.masterflow.ui.DashboardRoute
+import com.ariellka.masterflow.ui.DashboardViewModel
+
+import com.ariellka.masterflow.data.preferences.ThemePreferences
+import com.ariellka.masterflow.data.preferences.ServerSettings
+import com.ariellka.masterflow.data.remote.NetworkClient
 
 import android.content.Intent
 import android.Manifest

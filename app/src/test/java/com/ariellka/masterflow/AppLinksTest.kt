@@ -1,5 +1,7 @@
 package com.ariellka.masterflow
 
+import com.ariellka.masterflow.navigation.AppLinks
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

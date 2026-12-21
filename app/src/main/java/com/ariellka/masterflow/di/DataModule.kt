@@ -1,14 +1,17 @@
 package com.ariellka.masterflow.di
 
-import com.ariellka.masterflow.data.AppointmentDao
-import com.ariellka.masterflow.data.AppointmentDataSource
-import com.ariellka.masterflow.data.AppointmentLocalDataSource
-import com.ariellka.masterflow.data.AppointmentRepository
-import com.ariellka.masterflow.data.BackgroundSyncDao
+import com.ariellka.masterflow.data.preferences.ServerSettings
+import com.ariellka.masterflow.data.remote.AppointmentRemoteDataSource
+
+import com.ariellka.masterflow.data.local.AppointmentDao
+import com.ariellka.masterflow.data.remote.AppointmentDataSource
+import com.ariellka.masterflow.data.local.AppointmentLocalDataSource
+import com.ariellka.masterflow.data.repository.AppointmentRepository
+import com.ariellka.masterflow.data.local.BackgroundSyncDao
 import com.ariellka.masterflow.data.MasterFlowDatabase
-import com.ariellka.masterflow.data.NetworkClient
-import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
-import com.ariellka.masterflow.data.SessionToken
+import com.ariellka.masterflow.data.remote.NetworkClient
+import com.ariellka.masterflow.data.local.RoomAppointmentLocalDataSource
+import com.ariellka.masterflow.data.remote.SessionToken
 
 import android.content.Context
 import android.Manifest
@@ -17,9 +20,9 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.room.Room
 import androidx.work.WorkManager
-import com.ariellka.masterflow.BackgroundSyncManager
-import com.ariellka.masterflow.DashboardViewModel
-import com.ariellka.masterflow.SyncNotifications
+import com.ariellka.masterflow.background.BackgroundSyncManager
+import com.ariellka.masterflow.ui.DashboardViewModel
+import com.ariellka.masterflow.background.SyncNotifications
 import com.ariellka.masterflow.data.*
 import dagger.Module
 import dagger.Provides

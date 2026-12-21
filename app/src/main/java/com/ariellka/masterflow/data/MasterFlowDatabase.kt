@@ -1,6 +1,15 @@
 package com.ariellka.masterflow.data
 
-import com.ariellka.masterflow.BackgroundSyncEntity
+import com.ariellka.masterflow.data.local.BackgroundSyncDao
+
+import com.ariellka.masterflow.data.local.AppointmentDao
+
+import com.ariellka.masterflow.data.local.AppointmentEntity
+import com.ariellka.masterflow.data.local.ClientEntity
+import com.ariellka.masterflow.data.local.ServiceEntity
+import com.ariellka.masterflow.data.local.SyncMetadata
+
+import com.ariellka.masterflow.background.BackgroundSyncEntity
 
 import androidx.room.Database
 import androidx.room.RoomDatabase

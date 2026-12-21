@@ -1,10 +1,18 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentDataSource
-import com.ariellka.masterflow.data.AppointmentLocalDataSource
-import com.ariellka.masterflow.data.AppointmentPage
-import com.ariellka.masterflow.data.AppointmentRepository
-import com.ariellka.masterflow.data.AppointmentSnapshot
+import com.ariellka.masterflow.data.defaults.appointments
+
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+import com.ariellka.masterflow.ui.DashboardStatus
+import com.ariellka.masterflow.ui.DashboardUiState
+import com.ariellka.masterflow.ui.DashboardViewModel
+
+import com.ariellka.masterflow.data.remote.AppointmentDataSource
+import com.ariellka.masterflow.data.local.AppointmentLocalDataSource
+import com.ariellka.masterflow.data.repository.AppointmentPage
+import com.ariellka.masterflow.data.repository.AppointmentRepository
+import com.ariellka.masterflow.data.local.AppointmentSnapshot
 
 import android.os.SystemClock
 import androidx.lifecycle.ViewModelStore
@@ -41,7 +49,7 @@ class DashboardLoadingTest {
                 val records = loader()
                 return AppointmentPage(records, null, records.size, records.sumOf { it.price }, records.firstOrNull(), records)
             }
-            override suspend fun services() = com.ariellka.masterflow.services
+            override suspend fun services() = com.ariellka.masterflow.model.services
             override suspend fun clients() = emptyList<Client>()
             override suspend fun appointment(id: Int) = loader().first { it.id == id }
             override suspend fun authorize() {}

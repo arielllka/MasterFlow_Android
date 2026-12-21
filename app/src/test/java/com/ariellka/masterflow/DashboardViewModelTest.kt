@@ -1,8 +1,16 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentDataSource
-import com.ariellka.masterflow.data.AppointmentPage
-import com.ariellka.masterflow.data.AppointmentRepository
+import com.ariellka.masterflow.model.services
+
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+import com.ariellka.masterflow.ui.DashboardAction
+import com.ariellka.masterflow.ui.DashboardStatus
+import com.ariellka.masterflow.ui.DashboardViewModel
+
+import com.ariellka.masterflow.data.remote.AppointmentDataSource
+import com.ariellka.masterflow.data.repository.AppointmentPage
+import com.ariellka.masterflow.data.repository.AppointmentRepository
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore

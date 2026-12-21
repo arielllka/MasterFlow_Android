@@ -1,16 +1,26 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentDataSource
-import com.ariellka.masterflow.data.AppointmentEntity
-import com.ariellka.masterflow.data.AppointmentPage
-import com.ariellka.masterflow.data.AppointmentRepository
-import com.ariellka.masterflow.data.AppointmentSnapshot
-import com.ariellka.masterflow.data.ClientEntity
+import com.ariellka.masterflow.data.local.BackgroundSyncDao
+
+import com.ariellka.masterflow.data.local.AppointmentDao
+
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+import com.ariellka.masterflow.ui.DashboardAction
+import com.ariellka.masterflow.ui.DashboardStatus
+import com.ariellka.masterflow.ui.DashboardViewModel
+
+import com.ariellka.masterflow.data.remote.AppointmentDataSource
+import com.ariellka.masterflow.data.local.AppointmentEntity
+import com.ariellka.masterflow.data.repository.AppointmentPage
+import com.ariellka.masterflow.data.repository.AppointmentRepository
+import com.ariellka.masterflow.data.local.AppointmentSnapshot
+import com.ariellka.masterflow.data.local.ClientEntity
 import com.ariellka.masterflow.data.MasterFlowDatabase
-import com.ariellka.masterflow.data.NetworkClient
-import com.ariellka.masterflow.data.RoomAppointmentLocalDataSource
-import com.ariellka.masterflow.data.ServiceEntity
-import com.ariellka.masterflow.data.ThemePreferences
+import com.ariellka.masterflow.data.remote.NetworkClient
+import com.ariellka.masterflow.data.local.RoomAppointmentLocalDataSource
+import com.ariellka.masterflow.data.local.ServiceEntity
+import com.ariellka.masterflow.data.preferences.ThemePreferences
 
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room

@@ -1,9 +1,12 @@
 package com.ariellka.masterflow
 
-import com.ariellka.masterflow.data.AppointmentRemoteDataSource
-import com.ariellka.masterflow.data.NetworkClient
-import com.ariellka.masterflow.data.SessionToken
-import com.ariellka.masterflow.data.retryAfterMillis
+import com.ariellka.masterflow.model.Appointment
+import com.ariellka.masterflow.model.Service
+
+import com.ariellka.masterflow.data.remote.AppointmentRemoteDataSource
+import com.ariellka.masterflow.data.remote.NetworkClient
+import com.ariellka.masterflow.data.remote.SessionToken
+import com.ariellka.masterflow.data.remote.retryAfterMillis
 
 import java.time.Clock
 import java.time.Instant
