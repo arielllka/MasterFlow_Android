@@ -2,7 +2,6 @@ package com.ariellka.masterflow.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Colours sampled from the supplied Figma reference, with a matching dark palette.
 val FlowBlue = Color(0xFF98B2CE)
 
 val Green = Color(0xFF228B22)

@@ -58,7 +58,7 @@ def text_field(body, key, maximum, required=False):
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *values):
-        pass  # Заголовки, токены и ответы не записываются в логи.
+        pass
 
     def send_json(self, status, value, headers=None):
         self.send_bytes(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), headers)
@@ -182,8 +182,7 @@ class Handler(BaseHTTPRequestHandler):
                 row = [record["startTime"], record["clientName"], record["serviceName"], record["durationMinutes"], record["price"]]
                 writer.writerow(["'" + value if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")) else value for value in row])
             return self.send_bytes(200, output.getvalue().encode("utf-8-sig"),
-                                   {"Content-Disposition": f'attachment; filename="schedule-{date.today().isoformat()}.csv"',
-                                    "Cache-Control": "no-store"}, content_type="text/csv; charset=utf-8")
+                                   {"Content-Disposition": f'attachment; filename="schedule-{date.today().isoformat()}.csv"'}, content_type="text/csv; charset=utf-8")
         if url.path.startswith("/api/appointments/"):
             try:
                 record_id = int(url.path.rsplit("/", 1)[1])

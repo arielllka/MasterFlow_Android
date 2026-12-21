@@ -35,7 +35,6 @@ class DashboardTest {
 
     @Before fun rememberLaunchIntent() { launchIntent = Intent(compose.activity.intent) }
     @After fun restoreLaunchIntentForScenarioCleanup() {
-        // ActivityScenario matches lifecycle callbacks against its original launch Intent.
         compose.runOnUiThread { compose.activity.intent = launchIntent }
     }
 

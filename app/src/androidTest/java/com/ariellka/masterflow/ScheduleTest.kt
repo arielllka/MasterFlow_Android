@@ -31,7 +31,6 @@ class ScheduleTest {
 
     @Before fun rememberLaunchIntent() { launchIntent = Intent(compose.activity.intent) }
     @After fun restoreLaunchIntentForScenarioCleanup() {
-        // Warm deep links replace Activity.intent; restore it for ActivityScenario teardown.
         compose.runOnUiThread { compose.activity.intent = launchIntent }
     }
 

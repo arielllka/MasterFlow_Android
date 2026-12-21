@@ -190,7 +190,6 @@ class BackgroundSyncTest {
             assertEquals(0, workInfo.runAttemptCount)
             assertEquals(1, wm.getWorkInfosForUniqueWorkFlow(BackgroundSyncManager.WORK_NAME).first().size)
             firstScope.coroutineContext[Job]!!.cancelAndJoin()
-            // Новый наблюдатель восстанавливает состояние из сохранённого WorkInfo.
             val restored = BackgroundSyncManager(wm, dao, SyncNotifications(context), secondScope)
             restored.startObserving()
             restored.cancel(id.toString())

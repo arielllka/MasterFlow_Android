@@ -55,7 +55,6 @@ class AppointmentRepository(
         if (!force && !isStale(snapshots.first())) return@withLock
         onProgress(5)
         coroutineScope {
-            //val blaBlaJob = launch { }
             val records = async {
                 val all = mutableListOf<Appointment>()
                 val visitedCursors = mutableSetOf<String?>()
@@ -73,7 +72,6 @@ class AppointmentRepository(
             }
             val serviceCatalog = async { source.services() }
             val clientCatalog = async { source.clients() }
-            // Сначала полностью получаем сеть, затем атомарно заменяем локальный каталог.
             val loadedRecords = records.await()
             val loadedServices = serviceCatalog.await()
             val loadedClients = clientCatalog.await()
