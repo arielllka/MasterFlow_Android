@@ -26,7 +26,7 @@ class AuthInterceptor(private val token: SessionToken) : Interceptor {
 }
 
 object NetworkClient {
-    const val BASE_URL = "http://192.168.1.208:8080/api/"
+    const val BASE_URL = "http://127.0.0.1:18080/api/"
     val json = Json { ignoreUnknownKeys = true }
 
     fun create(

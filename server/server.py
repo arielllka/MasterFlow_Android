@@ -7,6 +7,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import tempfile
 import threading
 import time
@@ -158,6 +159,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         global failure_sent
+        if urlparse(self.path).path == "/api/health":
+            return self.send_json(200, {"service": "masterflow"})
         authorization = self.headers.get("Authorization", "")
         with lock:
             authorized = authorization.startswith("Bearer ") and authorization[7:] in sessions
@@ -230,7 +233,17 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    if ":" in args.host:
+        class DualStackServer(ThreadingHTTPServer):
+            address_family = socket.AF_INET6
+
+            def server_bind(self):
+                self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                super().server_bind()
+
+        server = DualStackServer((args.host, args.port), Handler)
+    else:
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Master Flow API: http://{args.host}:{args.port}/api/", flush=True)
     print("Остановка: Ctrl+C", flush=True)
     try:

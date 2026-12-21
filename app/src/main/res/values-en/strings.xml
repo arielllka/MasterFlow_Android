@@ -118,7 +118,7 @@
     <string name="appointment_save">Save appointment</string>
     <string name="server_settings">Server connection</string>
     <string name="server_address">Server address</string>
-    <string name="server_settings_hint">For Wi-Fi access, connect the phone and computer to the same network and start the server on the computer.</string>
+    <string name="server_settings_hint">When running from Android Studio over USB, use http://127.0.0.1:18080/api/. For Wi-Fi, enter the address of the computer running the server.</string>
     <string name="server_invalid_address">Enter an HTTP or HTTPS address without credentials or query parameters.</string>
     <string name="server_save_error">Unable to save the address. Please try again.</string>
     <string name="server_save">Save and connect</string>
